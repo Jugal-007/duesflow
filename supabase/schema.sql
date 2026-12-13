@@ -70,3 +70,37 @@ create table if not exists expenses (
 insert into storage.buckets (id, name, public)
 values ('vault', 'vault', true)
 on conflict (id) do nothing;
+
+-- Permissive storage policies for Hackathon MVP 'vault' bucket
+drop policy if exists "vault_public_read" on storage.objects;
+create policy "vault_public_read"
+  on storage.objects for select
+  using (bucket_id = 'vault');
+
+drop policy if exists "vault_public_insert" on storage.objects;
+create policy "vault_public_insert"
+  on storage.objects for insert
+  with check (bucket_id = 'vault');
+
+drop policy if exists "vault_public_update" on storage.objects;
+create policy "vault_public_update"
+  on storage.objects for update
+  using (bucket_id = 'vault');
+
+drop policy if exists "vault_public_delete" on storage.objects;
+create policy "vault_public_delete"
+  on storage.objects for delete
+  using (bucket_id = 'vault');
+
+-- Hackathon MVP: Disable RLS & grant table/sequence access to anon and authenticated roles
+alter table if exists workspace_settings disable row level security;
+alter table if exists buyers disable row level security;
+alter table if exists invoices disable row level security;
+alter table if exists delivery_handshakes disable row level security;
+alter table if exists expenses disable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant all on all tables in schema public to anon, authenticated;
+grant all on all sequences in schema public to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
