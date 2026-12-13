@@ -200,8 +200,10 @@ export async function POST(req: NextRequest) {
     const resendKey = process.env.RESEND_API_KEY?.trim();
     const fromEmail =
       process.env.RESEND_FROM_EMAIL?.trim() || 'onboarding@resend.dev';
+    const sandboxFallbackEmail = process.env.RESEND_TEST_TO_EMAIL?.trim();
 
     let emailSent = false;
+    let deliveredTo = recipientEmail;
     let providerMessageId: string | null = null;
     let providerWarning: string | null = null;
 
@@ -215,7 +217,27 @@ export async function POST(req: NextRequest) {
           html,
         });
         if (sendResult.error) {
-          providerWarning = sendResult.error.message;
+          if (
+            sandboxFallbackEmail &&
+            sandboxFallbackEmail !== recipientEmail
+          ) {
+            const retryResult = await resend.emails.send({
+              from: fromEmail,
+              to: sandboxFallbackEmail,
+              subject: `[Sandbox Demo for ${recipientEmail}] ${subject}`,
+              html,
+            });
+            if (!retryResult.error) {
+              emailSent = true;
+              deliveredTo = sandboxFallbackEmail;
+              providerMessageId = retryResult.data?.id ?? null;
+              providerWarning = `Resend sandbox delivered to verified inbox ${sandboxFallbackEmail}`;
+            } else {
+              providerWarning = retryResult.error.message;
+            }
+          } else {
+            providerWarning = sendResult.error.message;
+          }
         } else {
           emailSent = true;
           providerMessageId = sendResult.data?.id ?? null;
@@ -233,8 +255,12 @@ export async function POST(req: NextRequest) {
       stage,
       channel: 'email',
       sent_at: new Date().toISOString(),
-      recipient: recipientEmail,
-      note: emailSent ? note : `${note} (${providerWarning ?? 'simulated'})`,
+      recipient: deliveredTo,
+      note: emailSent
+        ? providerWarning
+          ? `${note} (${providerWarning})`
+          : note
+        : `${note} (${providerWarning ?? 'simulated'})`,
     };
 
     const nextLogs = [...(invoice.reminder_logs ?? []), newLog];
