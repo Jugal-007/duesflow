@@ -1,0 +1,29 @@
+import { Suspense } from 'react';
+import { fetchDashboardBundle } from '@/lib/demo-data';
+import { BuyersClient } from './BuyersClient';
+
+async function BuyersContent() {
+  const bundle = await fetchDashboardBundle();
+  return (
+    <BuyersClient
+      initialBuyers={bundle.buyers}
+      initialInvoices={bundle.invoices}
+    />
+  );
+}
+
+export default function BuyersPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid grid-cols-1 gap-5 py-6 md:grid-cols-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-56 animate-pulse rounded-2xl bg-slate-900/80" />
+          ))}
+        </div>
+      }
+    >
+      <BuyersContent />
+    </Suspense>
+  );
+}

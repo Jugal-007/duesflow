@@ -96,7 +96,17 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshWorkspace();
+    let active = true;
+    const init = async () => {
+      await Promise.resolve();
+      if (active) {
+        await refreshWorkspace();
+      }
+    };
+    void init();
+    return () => {
+      active = false;
+    };
   }, [refreshWorkspace]);
 
   const updateWorkspace = useCallback(

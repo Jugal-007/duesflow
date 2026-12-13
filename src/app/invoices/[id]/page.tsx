@@ -1,0 +1,55 @@
+import { Suspense } from 'react';
+import { notFound } from 'next/navigation';
+import { fetchDashboardBundle } from '@/lib/demo-data';
+import { InvoiceDetailClient } from './InvoiceDetailClient';
+
+function computeDaysSince(issueDate: string): number {
+  return Math.max(
+    0,
+    Math.floor((Date.now() - new Date(issueDate).getTime()) / 86400000)
+  );
+}
+
+async function InvoiceDetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const bundle = await fetchDashboardBundle();
+  const invoice = bundle.invoices.find((inv) => inv.id === id);
+
+  if (!invoice) {
+    notFound();
+  }
+
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || 'http://localhost:3000';
+
+  return (
+    <InvoiceDetailClient
+      initialInvoice={invoice}
+      appUrl={appUrl}
+      daysSinceIssue={computeDaysSince(invoice.issue_date)}
+    />
+  );
+}
+
+export default function InvoiceDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4 py-6">
+          <div className="h-12 w-72 animate-pulse rounded-xl bg-slate-800/70" />
+          <div className="h-80 animate-pulse rounded-2xl bg-slate-900/80" />
+        </div>
+      }
+    >
+      <InvoiceDetailContent params={params} />
+    </Suspense>
+  );
+}
