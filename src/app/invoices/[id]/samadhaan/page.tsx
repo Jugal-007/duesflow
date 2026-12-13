@@ -40,7 +40,7 @@ export default function SamadhaanPacketPage({
     <Suspense
       fallback={
         <div className="mx-auto max-w-4xl py-4">
-          <div className="h-96 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200" />
+          <div className="skeleton-shimmer h-96 rounded-2xl bg-white ring-1 ring-slate-200" />
         </div>
       }
     >

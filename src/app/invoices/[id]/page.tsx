@@ -59,8 +59,8 @@ export default function InvoiceDetailPage({
     <Suspense
       fallback={
         <div className="space-y-4 py-4">
-          <div className="h-12 w-72 animate-pulse rounded-xl bg-slate-200/80" />
-          <div className="h-80 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200" />
+          <div className="skeleton-shimmer h-12 w-72 rounded-xl bg-slate-200/80" />
+          <div className="skeleton-shimmer h-80 rounded-2xl bg-white ring-1 ring-slate-200" />
         </div>
       }
     >

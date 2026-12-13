@@ -167,7 +167,7 @@ export function CashFlowClient({
             />
             <button
               type="submit"
-              className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              className="btn-tactile rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 cursor-pointer"
             >
               Update
             </button>
@@ -193,7 +193,7 @@ export function CashFlowClient({
           {crunch ? (
             <section
               role="alert"
-              className="card-surface border-l-4 border-l-rose-600 p-5"
+              className="toast-enter card-surface border-l-4 border-l-rose-600 p-5"
             >
               <div className="flex items-start gap-3.5">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-200">
@@ -247,7 +247,7 @@ export function CashFlowClient({
               </div>
             </section>
           ) : (
-            <section className="card-surface flex items-center gap-3 border-l-4 border-l-emerald-600 p-4 text-xs font-medium text-emerald-900">
+            <section className="toast-enter card-surface flex items-center gap-3 border-l-4 border-l-emerald-600 p-4 text-xs font-medium text-emerald-900">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
               <span>
                 Healthy 30-day liquidity runway — no negative cash balance projected across scheduled expenses.
@@ -391,10 +391,12 @@ export function CashFlowClient({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer disabled:opacity-60"
+                className={`btn-lift flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer disabled:opacity-60 ${
+                  isSaving ? 'btn-loading' : ''
+                }`}
               >
                 {isSaving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" />
                 ) : (
                   <span>Add Expense &amp; Recalculate</span>
                 )}

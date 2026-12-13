@@ -391,10 +391,12 @@ export function DeliverySignaturePad({
               type="button"
               onClick={handleCaptureGps}
               disabled={gpsStatus === 'loading'}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+              className={`btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer disabled:opacity-60 ${
+                gpsStatus === 'loading' ? 'btn-loading' : ''
+              }`}
             >
               {gpsStatus === 'loading' ? (
-                <Loader2 className="h-4 w-4 animate-spin text-indigo-600" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 spin-fast text-indigo-600" aria-hidden="true" />
               ) : gpsStatus === 'captured' ? (
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
               ) : (
@@ -447,7 +449,7 @@ export function DeliverySignaturePad({
           aria-live="polite"
           className={
             errorMsg
-              ? 'rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700'
+              ? 'toast-enter rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700'
               : 'sr-only'
           }
         >
@@ -457,11 +459,13 @@ export function DeliverySignaturePad({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
+          className={`btn-lift flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 cursor-pointer disabled:opacity-60 ${
+            isSubmitting ? 'btn-loading' : ''
+          }`}
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" />
               <span>Generating SHA-256 Proof...</span>
             </>
           ) : (

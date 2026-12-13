@@ -252,8 +252,8 @@ export default function SmartInvoicePage({
     <Suspense
       fallback={
         <div className="mx-auto max-w-2xl space-y-4 py-4">
-          <div className="h-14 animate-pulse rounded-xl bg-white ring-1 ring-slate-200" />
-          <div className="h-80 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200" />
+          <div className="skeleton-shimmer h-14 rounded-xl bg-white ring-1 ring-slate-200" />
+          <div className="skeleton-shimmer h-80 rounded-2xl bg-white ring-1 ring-slate-200" />
         </div>
       }
     >

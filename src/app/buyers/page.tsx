@@ -18,7 +18,7 @@ export default function BuyersPage() {
       fallback={
         <div className="grid grid-cols-1 gap-5 py-4 md:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-56 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200" />
+            <div key={i} className="skeleton-shimmer h-56 rounded-2xl bg-white ring-1 ring-slate-200" />
           ))}
         </div>
       }

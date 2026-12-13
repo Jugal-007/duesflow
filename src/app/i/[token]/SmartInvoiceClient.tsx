@@ -281,7 +281,7 @@ export function SmartInvoiceClient({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSimulatedDays(preset.days)}
-                  className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                  className={`btn-tactile min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
                     active
                       ? 'bg-indigo-600 text-white shadow-xs'
                       : 'border border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-100/70'
@@ -298,7 +298,7 @@ export function SmartInvoiceClient({
                 !SIMULATOR_PRESETS.some((p) => p.days === simulatedDays)
               }
               onClick={() => setSimulatedDays(initialDaysSinceIssue)}
-              className="min-h-[34px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="btn-tactile min-h-[34px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               Actual (Day {initialDaysSinceIssue})
             </button>
@@ -419,7 +419,10 @@ export function SmartInvoiceClient({
             </div>
           )}
 
-          <div className="mt-3 flex items-baseline justify-between border-t border-slate-200 pt-3">
+          <div
+            key={`${pricing.mode}-${pricing.payable}-${pricing.discount}-${pricing.statutoryInterest}`}
+            className="price-pop mt-3 flex items-baseline justify-between border-t border-slate-200 pt-3"
+          >
             <div>
               <span className="text-sm font-semibold text-slate-900">
                 {invoice.status === 'paid' ? 'Settled Amount' : 'Payable Today'}
@@ -571,7 +574,7 @@ export function SmartInvoiceClient({
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900"
+                className="toast-enter rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900"
               >
                 {settleMessage}
               </div>
@@ -581,14 +584,14 @@ export function SmartInvoiceClient({
               <div
                 role="alert"
                 aria-live="polite"
-                className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800"
+                className="toast-enter rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800"
               >
                 {settleError}
               </div>
             )}
 
             {invoice.mandate_status === 'active' && (
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3.5 text-xs text-indigo-900">
+              <div className="toast-enter rounded-xl border border-indigo-200 bg-indigo-50 p-3.5 text-xs text-indigo-900">
                 <div className="flex items-center gap-2 font-semibold">
                   <Lock className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                   <span>eNACH / UPI AutoPay Mandate Active</span>
@@ -605,7 +608,7 @@ export function SmartInvoiceClient({
                 type="button"
                 onClick={() => setUpiModalOpen(true)}
                 disabled={settlingAction !== null}
-                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer disabled:opacity-60"
+                className="btn-lift flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer disabled:opacity-60"
               >
                 <Smartphone className="h-4 w-4" aria-hidden="true" />
                 <span>Pay Now via UPI — {formatINR(pricing.payable)}</span>
@@ -615,11 +618,13 @@ export function SmartInvoiceClient({
                 type="button"
                 onClick={() => void handleSettle('lock_mandate')}
                 disabled={settlingAction !== null || invoice.mandate_status === 'active'}
-                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+                className={`btn-lift flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50 cursor-pointer disabled:opacity-60 ${
+                  settlingAction === 'lock_mandate' ? 'btn-loading' : ''
+                }`}
               >
                 {settlingAction === 'lock_mandate' ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" />
                     <span>Locking Mandate...</span>
                   </>
                 ) : invoice.mandate_status === 'active' ? (
@@ -689,11 +694,13 @@ export function SmartInvoiceClient({
             type="button"
             disabled={settlingAction === 'pay_upi'}
             onClick={() => void handleSettle('pay_upi')}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
+            className={`btn-lift inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-60 ${
+              settlingAction === 'pay_upi' ? 'btn-loading' : ''
+            }`}
           >
             {settlingAction === 'pay_upi' ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" />
                 <span>Confirming...</span>
               </>
             ) : (

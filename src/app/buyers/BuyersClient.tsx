@@ -216,7 +216,7 @@ export function BuyersClient({
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer"
+            className="btn-lift inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Add Buyer</span>
@@ -245,7 +245,7 @@ export function BuyersClient({
 
       <section
         aria-label="Buyer profiles"
-        className="grid grid-cols-1 gap-5 md:grid-cols-2"
+        className="stagger-grid grid grid-cols-1 gap-5 md:grid-cols-2"
       >
         {enrichedBuyers.map(({ buyer, invoiceCount, totalExposure, totalBilled, scoreData }) => {
           const styles = getTierStyles(scoreData.tier);
@@ -329,7 +329,7 @@ export function BuyersClient({
 
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${styles.bar}`}
+                      className={`progress-fill h-full rounded-full ${styles.bar}`}
                       style={{ width: `${scoreData.score}%` }}
                     />
                   </div>
@@ -485,9 +485,11 @@ export function BuyersClient({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+              className={`btn-lift inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer disabled:opacity-60 ${
+                isSaving ? 'btn-loading' : ''
+              }`}
             >
-              {isSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+              {isSaving ? <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" /> : null}
               <span>Save Buyer</span>
             </button>
           </div>

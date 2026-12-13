@@ -397,7 +397,7 @@ export function InvoicesClient({
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer"
+          className="btn-lift inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Invoice</span>
@@ -425,9 +425,9 @@ export function InvoicesClient({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatusFilter(status)}
-                className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium cursor-pointer ${
+                className={`btn-tactile min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                   active
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-slate-900 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -488,7 +488,7 @@ export function InvoicesClient({
                 const remaining45 = 45 - elapsed;
                 const progressPct = Math.min(100, Math.round((elapsed / 45) * 100));
                 return (
-                  <tr key={inv.id} className="transition-colors hover:bg-slate-50/90">
+                  <tr key={inv.id} className="row-interactive">
                     <th scope="row" className="px-6 py-4 font-mono font-semibold text-slate-900">
                       <Link href={`/invoices/${inv.id}`} className="hover:text-emerald-700 hover:underline">
                         {inv.invoice_no}
@@ -516,7 +516,7 @@ export function InvoicesClient({
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                             <div
-                              className={`h-full rounded-full ${
+                              className={`progress-fill h-full rounded-full ${
                                 remaining45 < 0 ? 'bg-rose-600' : elapsed > 30 ? 'bg-amber-500' : 'bg-emerald-600'
                               }`}
                               style={{ width: `${progressPct}%` }}
@@ -635,11 +635,13 @@ export function InvoicesClient({
                 </button>
                 <label
                   htmlFor={aiInputId}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className={`btn-lift inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 ${
+                    isParsingAi ? 'btn-loading' : ''
+                  }`}
                 >
                   {isParsingAi ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      <Loader2 className="h-3.5 w-3.5 spin-fast" aria-hidden="true" />
                       <span>Extracting...</span>
                     </>
                   ) : (
@@ -670,13 +672,13 @@ export function InvoicesClient({
           </div>
 
           {aiSuccess && (
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+            <p className="toast-enter mt-2.5 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {aiSuccess}
             </p>
           )}
           {aiError && (
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-rose-700">
+            <p className="toast-enter mt-2.5 flex items-center gap-1.5 text-xs font-medium text-rose-700">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               {aiError}
             </p>
@@ -811,7 +813,7 @@ export function InvoicesClient({
           </div>
 
           {formError && (
-            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <p role="alert" className="toast-enter rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {formError}
             </p>
           )}
@@ -827,11 +829,13 @@ export function InvoicesClient({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
+              className={`btn-lift inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-60 ${
+                isSaving ? 'btn-loading' : ''
+              }`}
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" />
                   <span>Creating...</span>
                 </>
               ) : (

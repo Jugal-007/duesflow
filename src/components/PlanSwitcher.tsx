@@ -209,27 +209,35 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
 export function PlanSwitcher({ compact = false }: { compact?: boolean }) {
   const { workspace, isUpdating, setPlan, setUdyamRegistered } = useWorkspace();
+  const isPro = workspace.plan === 'pro';
+  const isUdyam = workspace.udyam_registered;
 
   return (
     <div
       className={`flex ${compact ? 'flex-col gap-2' : 'flex-wrap items-center gap-2'}`}
       aria-label="Workspace demo controls"
     >
-      {/* Plan Switcher: Starter Free | Pro */}
+      {/* Plan Switcher: Sliding Thumb Starter Free | Pro */}
       <div
         role="group"
         aria-label="Subscription tier toggle"
-        className="grid grid-cols-2 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs"
+        className="relative grid grid-cols-2 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs"
       >
+        <span
+          aria-hidden="true"
+          className={`segmented-thumb pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-lg shadow-sm ${
+            isPro
+              ? 'translate-x-full bg-indigo-600'
+              : 'translate-x-0 bg-white ring-1 ring-slate-200/80'
+          }`}
+        />
         <button
           type="button"
           disabled={isUpdating}
-          aria-pressed={workspace.plan === 'free'}
+          aria-pressed={!isPro}
           onClick={() => void setPlan('free')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium cursor-pointer ${
-            workspace.plan === 'free'
-              ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
-              : 'text-slate-600 hover:text-slate-900'
+          className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium cursor-pointer ${
+            !isPro ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <span>Starter</span>
@@ -237,12 +245,10 @@ export function PlanSwitcher({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           disabled={isUpdating}
-          aria-pressed={workspace.plan === 'pro'}
+          aria-pressed={isPro}
           onClick={() => void setPlan('pro')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold cursor-pointer ${
-            workspace.plan === 'pro'
-              ? 'bg-indigo-600 text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+          className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold cursor-pointer ${
+            isPro ? 'text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <Crown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -250,21 +256,27 @@ export function PlanSwitcher({ compact = false }: { compact?: boolean }) {
         </button>
       </div>
 
-      {/* Udyam Status Switcher: Udyam Verified | Unregistered */}
+      {/* Udyam Status Switcher: Sliding Thumb Udyam | Unreg */}
       <div
         role="group"
         aria-label="Udyam registration toggle"
-        className="grid grid-cols-2 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs"
+        className="relative grid grid-cols-2 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs"
       >
+        <span
+          aria-hidden="true"
+          className={`segmented-thumb pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-lg shadow-sm ${
+            isUdyam
+              ? 'translate-x-0 bg-emerald-600'
+              : 'translate-x-full bg-amber-600'
+          }`}
+        />
         <button
           type="button"
           disabled={isUpdating}
-          aria-pressed={workspace.udyam_registered}
+          aria-pressed={isUdyam}
           onClick={() => void setUdyamRegistered(true)}
-          className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 font-semibold cursor-pointer ${
-            workspace.udyam_registered
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+          className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 font-semibold cursor-pointer ${
+            isUdyam ? 'text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -273,12 +285,10 @@ export function PlanSwitcher({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           disabled={isUpdating}
-          aria-pressed={!workspace.udyam_registered}
+          aria-pressed={!isUdyam}
           onClick={() => void setUdyamRegistered(false)}
-          className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 font-medium cursor-pointer ${
-            !workspace.udyam_registered
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+          className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 font-medium cursor-pointer ${
+            !isUdyam ? 'text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

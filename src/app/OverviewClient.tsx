@@ -214,7 +214,7 @@ export function OverviewClient({
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                <span className="pulse-ring h-2 w-2 rounded-full bg-emerald-600 text-emerald-600" aria-hidden="true" />
                 {workspace.business_name}
               </span>
               {workspace.udyam_registered ? (
@@ -259,24 +259,24 @@ export function OverviewClient({
             </div>
             <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
               <div
-                className="bg-emerald-600 transition-all duration-300"
+                className="progress-fill bg-emerald-600"
                 style={{ width: `${metrics.paidPct}%` }}
                 title={`Paid: ${formatINR(metrics.paidThisMonth)}`}
               />
               <div
-                className="bg-indigo-600 transition-all duration-300"
+                className="progress-fill bg-indigo-600"
                 style={{ width: `${metrics.pendingPct}%` }}
                 title={`Pending: ${formatINR(metrics.normalPending)}`}
               />
               <div
-                className="bg-rose-600 transition-all duration-300"
+                className="progress-fill bg-rose-600"
                 style={{ width: `${metrics.overduePct}%` }}
                 title={`Overdue: ${formatINR(metrics.overdueAmount)}`}
               />
             </div>
             <div className="flex flex-wrap items-center gap-5 text-xs text-slate-600">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                <span className="pulse-ring h-2 w-2 rounded-full bg-emerald-600 text-emerald-600" aria-hidden="true" />
                 Paid ({metrics.paidPct}%)
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -312,11 +312,13 @@ export function OverviewClient({
                 type="button"
                 disabled={isTriggeringCycle}
                 onClick={() => void handleRunReminderCycle()}
-                className="group flex min-h-[46px] w-full items-center justify-between rounded-full bg-indigo-600 pl-4 pr-1.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer disabled:opacity-60"
+                className={`btn-lift group flex min-h-[46px] w-full items-center justify-between rounded-full bg-indigo-600 pl-4 pr-1.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer disabled:opacity-60 ${
+                  isTriggeringCycle ? 'btn-loading' : ''
+                }`}
               >
                 <span className="inline-flex items-center gap-2">
                   {isTriggeringCycle ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" />
                   ) : (
                     <MailCheck className="h-4 w-4" aria-hidden="true" />
                   )}
@@ -354,7 +356,7 @@ export function OverviewClient({
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900"
+          className="toast-enter flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
           <span>{cycleStatus}</span>
@@ -365,7 +367,7 @@ export function OverviewClient({
         <div
           role="alert"
           aria-live="polite"
-          className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900"
+          className="toast-enter flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900"
         >
           <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
           <span>{cycleError}</span>
@@ -373,7 +375,7 @@ export function OverviewClient({
       )}
 
       {/* 4 KPI Cards */}
-      <section aria-label="Key financial metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Key financial metrics" className="stagger-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="card-surface card-hover flex flex-col justify-between p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Total Pending</span>
@@ -477,7 +479,8 @@ export function OverviewClient({
                 <h2 className="text-sm font-semibold text-slate-900">
                   Projected Cash Crunch of {formatINR(crunch.shortfallAmount)} on {crunch.label}
                 </h2>
-                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-rose-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-rose-700">
+                  <span className="pulse-ring h-1.5 w-1.5 rounded-full bg-rose-600 text-rose-600" aria-hidden="true" />
                   DAY {crunch.day} ALERT
                 </span>
               </div>
@@ -541,7 +544,7 @@ export function OverviewClient({
               {invoices.map((inv) => {
                 const pill = getStatusPill(inv.status);
                 return (
-                  <tr key={inv.id} className="transition-colors hover:bg-slate-50/90">
+                  <tr key={inv.id} className="row-interactive">
                     <th scope="row" className="px-6 py-4 font-mono font-semibold text-slate-900">
                       <Link
                         href={`/invoices/${inv.id}`}

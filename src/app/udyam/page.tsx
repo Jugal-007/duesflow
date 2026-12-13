@@ -134,7 +134,7 @@ export default function UdyamGuidePage() {
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
             <div
-              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+              className="progress-fill h-full rounded-full bg-emerald-600"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -186,10 +186,12 @@ export default function UdyamGuidePage() {
               type="button"
               disabled={isUpdating}
               onClick={() => void handleSimulateVerify()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
+              className={`btn-lift inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 cursor-pointer disabled:opacity-60 ${
+                isUpdating ? 'btn-loading' : ''
+              }`}
             >
               {isUpdating ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 spin-fast" aria-hidden="true" />
               ) : (
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               )}
@@ -200,7 +202,7 @@ export default function UdyamGuidePage() {
       </section>
 
       {/* 5-Step Checklist */}
-      <section aria-label="5-step Udyam registration checklist" className="space-y-3">
+      <section aria-label="5-step Udyam registration checklist" className="stagger-grid space-y-3">
         {UDYAM_STEPS.map((step) => {
           const checked = completedIds.includes(step.id);
           return (
