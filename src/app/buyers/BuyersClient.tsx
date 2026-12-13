@@ -112,6 +112,18 @@ export function BuyersClient({
     });
   }, [buyers, initialInvoices]);
 
+  const tierCounts = useMemo(() => {
+    let green = 0;
+    let amber = 0;
+    let red = 0;
+    for (const item of enrichedBuyers) {
+      if (item.scoreData.tier === 'green') green += 1;
+      else if (item.scoreData.tier === 'amber') amber += 1;
+      else red += 1;
+    }
+    return { green, amber, red };
+  }, [enrichedBuyers]);
+
   const handleAddBuyer = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
@@ -180,7 +192,7 @@ export function BuyersClient({
   };
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="animate-fade-up space-y-8 pb-12">
       <section className="flex flex-col gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900 px-3 py-1 text-[11px] font-medium text-slate-300">
@@ -212,7 +224,24 @@ export function BuyersClient({
         </div>
       </section>
 
-      {!hasProScoring && <UpgradeGate feature="buyer_reliability_score" />}
+      {!hasProScoring ? (
+        <UpgradeGate feature="buyer_reliability_score" />
+      ) : (
+        <div className="grid grid-cols-3 gap-3 text-xs">
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/20 px-4 py-3">
+            <span className="text-slate-400">Reliable (80–100)</span>
+            <p className="mt-0.5 font-mono text-lg font-bold text-emerald-300">{tierCounts.green}</p>
+          </div>
+          <div className="rounded-xl border border-amber-500/25 bg-amber-950/20 px-4 py-3">
+            <span className="text-slate-400">Slow Payer (50–79)</span>
+            <p className="mt-0.5 font-mono text-lg font-bold text-amber-300">{tierCounts.amber}</p>
+          </div>
+          <div className="rounded-xl border border-rose-500/25 bg-rose-950/20 px-4 py-3">
+            <span className="text-slate-400">High Risk (&lt;50)</span>
+            <p className="mt-0.5 font-mono text-lg font-bold text-rose-300">{tierCounts.red}</p>
+          </div>
+        </div>
+      )}
 
       <section
         aria-label="Buyer profiles"

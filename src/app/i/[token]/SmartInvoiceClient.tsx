@@ -235,11 +235,49 @@ export function SmartInvoiceClient({
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 pb-12">
+    <div className="animate-fade-up mx-auto max-w-2xl space-y-6 pb-12">
+      {/* 2-Step Checkout Stepper */}
+      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/[0.08] bg-slate-900/70 p-2 text-xs">
+        <div
+          className={`flex items-center gap-2 rounded-xl px-3 py-2 ${
+            handshake
+              ? 'bg-emerald-500/15 text-emerald-200'
+              : 'bg-slate-800/80 text-white'
+          }`}
+        >
+          <span
+            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
+              handshake ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-500 text-white'
+            }`}
+          >
+            {handshake ? '✓' : '1'}
+          </span>
+          <span className="font-medium">Delivery Handshake</span>
+        </div>
+        <div
+          className={`flex items-center gap-2 rounded-xl px-3 py-2 ${
+            invoice.status === 'paid'
+              ? 'bg-emerald-500/15 text-emerald-200'
+              : 'bg-slate-950/60 text-slate-300'
+          }`}
+        >
+          <span
+            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
+              invoice.status === 'paid'
+                ? 'bg-emerald-500 text-slate-950'
+                : 'bg-slate-700 text-slate-200'
+            }`}
+          >
+            {invoice.status === 'paid' ? '✓' : '2'}
+          </span>
+          <span className="font-medium">Programmable Settlement</span>
+        </div>
+      </div>
+
       {/* Subtle Demo Day Simulator Bar */}
       <section
         aria-label="Hackathon Demo Day Simulator"
-        className="rounded-xl border border-indigo-500/30 bg-indigo-950/30 p-3.5"
+        className="rounded-2xl border border-indigo-500/35 bg-gradient-to-r from-indigo-950/50 via-indigo-950/30 to-slate-900/60 p-3.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 text-xs font-medium text-indigo-200">
@@ -277,13 +315,14 @@ export function SmartInvoiceClient({
         </div>
         {isDemoFallback && (
           <p className="mt-2 text-[11px] text-slate-400">
-            Running with pre-seeded demo data (configure Supabase in <code className="font-mono text-slate-300">.env.local</code> for live persistence).
+            Running with pre-seeded demo data (run <code className="font-mono text-slate-300">supabase/schema.sql</code> &amp; <code className="font-mono text-slate-300">seed.sql</code> for live DB persistence).
           </p>
         )}
       </section>
 
       {/* Programmable Invoice Header & Dynamic Pricing Card */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-xl sm:p-6">
+      <section className="bezel-outer">
+        <div className="bezel-inner p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -435,6 +474,7 @@ export function SmartInvoiceClient({
               </div>
             </div>
           )}
+        </div>
       </section>
 
       {/* Step 1: Zero-Dispute Delivery Handshake */}

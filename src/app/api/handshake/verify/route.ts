@@ -91,8 +91,15 @@ export async function POST(req: NextRequest) {
 
     const client = getSupabase();
     let workspace: WorkspaceSettings = DEFAULT_WORKSPACE;
-    let monthlyHandshakesCount = 0;
+    const cookieCount = Number(
+      req.cookies.get('duesflow_free_handshakes')?.value ?? '0'
+    );
+    let monthlyHandshakesCount = Number.isFinite(cookieCount) ? cookieCount : 0;
     let invoiceAmount = FALLBACK_INVOICE_AMOUNTS[invoiceId] ?? 0;
+
+    if (planOverride) {
+      workspace = { ...workspace, plan: planOverride };
+    }
 
     if (client) {
       const { data: wsData } = await client
@@ -122,28 +129,32 @@ export async function POST(req: NextRequest) {
         Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
       ).toISOString();
 
-      const { count } = await client
+      const { count, error: countErr } = await client
         .from('delivery_handshakes')
         .select('id', { count: 'exact', head: true })
         .gte('verified_at', monthStart);
 
-      monthlyHandshakesCount = count ?? 0;
-
-      const gate = evaluateGate('unlimited_handshakes', workspace, {
-        monthlyHandshakesCount,
-      });
-      if (!gate.allowed) {
-        return NextResponse.json(
-          {
-            error: gate.description,
-            code: 'HANDSHAKE_LIMIT_REACHED',
-            monthlyCount: monthlyHandshakesCount,
-            limit: FREE_HANDSHAKE_LIMIT,
-          },
-          { status: 403 }
-        );
+      if (!countErr && typeof count === 'number') {
+        monthlyHandshakesCount = count;
       }
+    }
 
+    const gate = evaluateGate('unlimited_handshakes', workspace, {
+      monthlyHandshakesCount,
+    });
+    if (!gate.allowed) {
+      return NextResponse.json(
+        {
+          error: gate.description,
+          code: 'HANDSHAKE_LIMIT_REACHED',
+          monthlyCount: monthlyHandshakesCount,
+          limit: FREE_HANDSHAKE_LIMIT,
+        },
+        { status: 403 }
+      );
+    }
+
+    if (client) {
       const { data: invoiceRow, error: invoiceErr } = await client
         .from('invoices')
         .select('id, amount')
@@ -272,11 +283,17 @@ export async function POST(req: NextRequest) {
       verified_at: timestamp,
     };
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       handshake: fallbackRecord,
-      monthlyCount: 1,
+      monthlyCount: monthlyHandshakesCount + 1,
       demoFallback: true,
     });
+    res.cookies.set(
+      'duesflow_free_handshakes',
+      String(monthlyHandshakesCount + 1),
+      { path: '/', maxAge: 60 * 60 * 24 * 30 }
+    );
+    return res;
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Unexpected handshake verification error.';

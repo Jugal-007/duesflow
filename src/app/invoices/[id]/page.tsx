@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { fetchDashboardBundle } from '@/lib/demo-data';
 import { InvoiceDetailClient } from './InvoiceDetailClient';
@@ -10,21 +11,35 @@ function computeDaysSince(issueDate: string): number {
   );
 }
 
+async function resolveAppUrl(): Promise<string> {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configured && !configured.includes('localhost')) {
+    return configured.replace(/\/$/, '');
+  }
+  const hdrs = await headers();
+  const host = hdrs.get('x-forwarded-host') || hdrs.get('host');
+  const proto = hdrs.get('x-forwarded-proto') || 'http';
+  if (host) {
+    return `${proto}://${host}`;
+  }
+  return configured || 'http://localhost:3000';
+}
+
 async function InvoiceDetailContent({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const bundle = await fetchDashboardBundle();
+  const [bundle, appUrl] = await Promise.all([
+    fetchDashboardBundle(),
+    resolveAppUrl(),
+  ]);
   const invoice = bundle.invoices.find((inv) => inv.id === id);
 
   if (!invoice) {
     notFound();
   }
-
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || 'http://localhost:3000';
 
   return (
     <InvoiceDetailClient

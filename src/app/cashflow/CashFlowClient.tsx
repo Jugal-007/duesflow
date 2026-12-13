@@ -127,7 +127,7 @@ export function CashFlowClient({
   const crunch = forecast.crunchAlert;
 
   return (
-    <div className="space-y-7 pb-12">
+    <div className="animate-fade-up space-y-7 pb-12">
       {/* Header */}
       <section className="flex flex-col gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -185,37 +185,62 @@ export function CashFlowClient({
         </div>
       </section>
 
-      {/* Cash-Crunch Warning Banner */}
+      {/* Cash-Crunch Warning Banner with 3-Step Causal Chain */}
       {crunch ? (
         <section
           role="alert"
-          className="rounded-2xl border border-rose-500/40 bg-rose-950/30 p-5 shadow-lg"
+          className="rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/40 via-rose-950/20 to-slate-900/70 p-5 shadow-lg"
         >
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3.5">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold text-rose-100">
-                Red Cash-Crunch Warning: -{formatINR(crunch.shortfallAmount)} Shortfall on {crunch.label} (Day {crunch.day})
-              </h2>
-              <p className="text-xs leading-relaxed text-rose-200/90">
-                {crunch.culpritInvoice ? (
-                  <>
-                    <strong>{crunch.culpritInvoice.buyerName}</strong> owes{' '}
-                    <strong className="font-mono">{formatINR(crunch.culpritInvoice.amount)}</strong> on{' '}
-                    <span className="font-mono">{crunch.culpritInvoice.invoiceNo}</span> (due{' '}
-                    <span className="font-mono">{crunch.culpritInvoice.dueDate}</span>), but averages{' '}
-                    <strong className="font-mono">+{crunch.culpritInvoice.avgDelayDays} days late</strong> — pushing cash arrival to{' '}
-                    <span className="font-mono">{crunch.culpritInvoice.expectedArrivalDate}</span>, leaving{' '}
-                    <strong>{crunch.triggerExpense ?? 'scheduled outflows'}</strong> unfunded.
-                  </>
-                ) : (
-                  <>
-                    Scheduled expense <strong>{crunch.triggerExpense ?? 'outflow'}</strong> pushes cash balance below ₹0.
-                  </>
-                )}
-              </p>
+            <div className="flex-1 space-y-3">
+              <div>
+                <h2 className="text-base font-semibold text-rose-100">
+                  Red Cash-Crunch Warning: -{formatINR(crunch.shortfallAmount)} Shortfall on {crunch.label} (Day {crunch.day})
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-rose-200/90">
+                  {crunch.culpritInvoice ? (
+                    <>
+                      <strong>{crunch.culpritInvoice.buyerName}</strong> owes{' '}
+                      <strong className="font-mono">{formatINR(crunch.culpritInvoice.amount)}</strong> on{' '}
+                      <span className="font-mono">{crunch.culpritInvoice.invoiceNo}</span> (due{' '}
+                      <span className="font-mono">{crunch.culpritInvoice.dueDate}</span>), but averages{' '}
+                      <strong className="font-mono">+{crunch.culpritInvoice.avgDelayDays} days late</strong> — pushing arrival to{' '}
+                      <span className="font-mono">{crunch.culpritInvoice.expectedArrivalDate}</span>, leaving{' '}
+                      <strong>{crunch.triggerExpense ?? 'scheduled outflows'}</strong> unfunded.
+                    </>
+                  ) : (
+                    <>
+                      Scheduled expense <strong>{crunch.triggerExpense ?? 'outflow'}</strong> pushes cash balance below ₹0.
+                    </>
+                  )}
+                </p>
+              </div>
+
+              {crunch.culpritInvoice && (
+                <div className="grid gap-2 text-[11px] sm:grid-cols-3">
+                  <div className="rounded-lg border border-rose-500/25 bg-slate-950/60 px-3 py-2">
+                    <span className="block text-slate-400">1. Contractual Due</span>
+                    <span className="font-mono font-semibold text-slate-100">
+                      {crunch.culpritInvoice.invoiceNo} • {crunch.culpritInvoice.dueDate}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-amber-500/25 bg-slate-950/60 px-3 py-2">
+                    <span className="block text-slate-400">2. Historical Delay Shift</span>
+                    <span className="font-mono font-semibold text-amber-300">
+                      +{crunch.culpritInvoice.avgDelayDays}d → {crunch.culpritInvoice.expectedArrivalDate}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-rose-500/35 bg-rose-950/40 px-3 py-2">
+                    <span className="block text-rose-200/80">3. Unfunded Outflow</span>
+                    <span className="font-mono font-semibold text-rose-200">
+                      {crunch.label}: -{formatINR(crunch.shortfallAmount)}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </section>

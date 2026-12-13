@@ -96,7 +96,7 @@ export default function UdyamGuidePage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 pb-12">
+    <div className="animate-fade-up mx-auto max-w-4xl space-y-8 pb-12">
       {/* Header */}
       <section className="flex flex-col gap-5 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>

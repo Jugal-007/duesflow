@@ -379,7 +379,7 @@ export function InvoicesClient({
   };
 
   return (
-    <div className="space-y-7 pb-12">
+    <div className="animate-fade-up space-y-7 pb-12">
       {/* Header */}
       <section className="flex flex-col gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>

@@ -301,7 +301,7 @@ export function InvoiceDetailClient({
   const statutoryProgressPct = Math.min(100, Math.round((daysSinceIssue / 45) * 100));
 
   return (
-    <div className="space-y-7 pb-12">
+    <div className="animate-fade-up space-y-7 pb-12">
       {/* Top Breadcrumb + Samadhaan Export */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
         <div className="space-y-1">
