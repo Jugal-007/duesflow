@@ -6,7 +6,23 @@ import type { PlanTier, WorkspaceSettings } from '@/types/database';
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData();
+    const contentType = req.headers.get('content-type') ?? '';
+    if (!contentType.includes('multipart/form-data')) {
+      return NextResponse.json(
+        { error: 'Expected multipart/form-data with a GST invoice PDF or image file.' },
+        { status: 400 }
+      );
+    }
+
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid multipart form payload.' },
+        { status: 400 }
+      );
+    }
     const fileEntry = formData.get('file');
     const planRaw = formData.get('plan');
     const planOverride: PlanTier | null =
