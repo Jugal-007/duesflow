@@ -1,9 +1,14 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { getSupabase } from '@/lib/supabase';
 import type { Buyer, DeliveryHandshake, Invoice } from '@/types/database';
 import { SmartInvoiceClient } from './SmartInvoiceClient';
 
-export const dynamic = 'force-dynamic';
+function computeDaysSince(issueDate: string): number {
+  const issueMs = new Date(issueDate).getTime();
+  return Math.max(0, Math.floor((Date.now() - issueMs) / 86400000));
+}
 
 function isoOffsetDate(daysOffset: number): string {
   const date = new Date();
@@ -165,11 +170,12 @@ function getDemoTokenRecord(token: string): {
   return demoRecords[token] ?? null;
 }
 
-export default async function SmartInvoicePage({
+async function SmartInvoiceContent({
   params,
 }: {
   params: Promise<{ token: string }>;
 }) {
+  await connection();
   const { token } = await params;
   const client = getSupabase();
 
@@ -224,11 +230,7 @@ export default async function SmartInvoicePage({
     isDemoFallback = true;
   }
 
-  const issueMs = new Date(invoice.issue_date).getTime();
-  const actualDaysSinceIssue = Math.max(
-    0,
-    Math.floor((Date.now() - issueMs) / (1000 * 60 * 60 * 24))
-  );
+  const actualDaysSinceIssue = computeDaysSince(invoice.issue_date);
 
   return (
     <SmartInvoiceClient
@@ -238,5 +240,24 @@ export default async function SmartInvoicePage({
       initialDaysSinceIssue={actualDaysSinceIssue}
       isDemoFallback={isDemoFallback}
     />
+  );
+}
+
+export default function SmartInvoicePage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-2xl space-y-4 py-6">
+          <div className="h-14 animate-pulse rounded-xl bg-slate-900/80" />
+          <div className="h-80 animate-pulse rounded-2xl bg-slate-900/80" />
+        </div>
+      }
+    >
+      <SmartInvoiceContent params={params} />
+    </Suspense>
   );
 }
