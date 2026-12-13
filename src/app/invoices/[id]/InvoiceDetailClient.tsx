@@ -12,12 +12,14 @@ import {
   ExternalLink,
   FileText,
   Fingerprint,
+  IndianRupee,
   Loader2,
   Mail,
   MessageCircle,
   Scale,
   Send,
   ShieldCheck,
+  Trash2,
   Upload,
 } from 'lucide-react';
 import {
@@ -52,8 +54,16 @@ export function InvoiceDetailClient({
   const [copied, setCopied] = useState(false);
 
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
+  const [docType, setDocType] = useState('purchase_order');
   const [docStatus, setDocStatus] = useState<string | null>(null);
 
+  const [partialAmountInput, setPartialAmountInput] = useState('');
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+
+  const [recipientEmailInput, setRecipientEmailInput] = useState(
+    initialInvoice.buyer?.email ?? 'accounts@buyer.in'
+  );
   const [sendingStage, setSendingStage] = useState<ReminderStage | null>(null);
   const [reminderStatus, setReminderStatus] = useState<string | null>(null);
   const [reminderError, setReminderError] = useState<string | null>(null);
@@ -130,7 +140,7 @@ export function InvoiceDetailClient({
 
       const newDoc: InvoiceDocument = {
         name: file.name,
-        type: 'supporting_doc',
+        type: docType,
         url: docUrl,
         uploaded_at: new Date().toISOString(),
       };
@@ -144,11 +154,70 @@ export function InvoiceDetailClient({
       }
 
       setInvoice((prev) => ({ ...prev, documents: nextDocs }));
-      setDocStatus(`Attached ${file.name} to the Document Vault.`);
+      setDocStatus(`Attached ${file.name} (${docType.replace('_', ' ')}) to Document Vault.`);
     } finally {
       setIsUploadingDoc(false);
       e.target.value = '';
     }
+  };
+
+  const handleDeleteDocument = async (index: number) => {
+    const nextDocs = invoice.documents.filter((_, i) => i !== index);
+    setInvoice((prev) => ({ ...prev, documents: nextDocs }));
+    const client = getSupabase();
+    if (client) {
+      await client
+        .from('invoices')
+        .update({ documents: nextDocs })
+        .eq('id', invoice.id);
+    }
+  };
+
+  const handleUpdateInvoiceStatus = async (
+    nextStatus: InvoiceWithRelations['status'],
+    nextPaidAmount?: number
+  ) => {
+    setIsUpdatingStatus(true);
+    setStatusFeedback(null);
+    const resolvedPaid =
+      nextPaidAmount !== undefined
+        ? Math.min(invoice.amount, Math.max(0, nextPaidAmount))
+        : nextStatus === 'paid'
+        ? invoice.amount
+        : nextStatus === 'pending' || nextStatus === 'overdue'
+        ? 0
+        : invoice.paid_amount;
+
+    try {
+      const client = getSupabase();
+      if (client) {
+        await client
+          .from('invoices')
+          .update({ status: nextStatus, paid_amount: resolvedPaid })
+          .eq('id', invoice.id);
+      }
+      setInvoice((prev) => ({
+        ...prev,
+        status: nextStatus,
+        paid_amount: resolvedPaid,
+      }));
+      setStatusFeedback(
+        `Updated status to ${nextStatus.replace('_', ' ')} (Paid: ${formatINR(resolvedPaid)}).`
+      );
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
+
+  const handleRecordPartialPayment = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const added = Number(partialAmountInput);
+    if (!Number.isFinite(added) || added <= 0) return;
+    const totalPaid = Math.min(invoice.amount, invoice.paid_amount + added);
+    const nextStatus: InvoiceWithRelations['status'] =
+      totalPaid >= invoice.amount ? 'paid' : 'partially_paid';
+    await handleUpdateInvoiceStatus(nextStatus, totalPaid);
+    setPartialAmountInput('');
   };
 
   const handleSendReminder = async (stage: ReminderStage) => {
@@ -161,7 +230,7 @@ export function InvoiceDetailClient({
       return;
     }
 
-    const recipientEmail = invoice.buyer?.email ?? 'accounts@buyer.in';
+    const recipientEmail = recipientEmailInput.trim() || invoice.buyer?.email || 'accounts@buyer.in';
     setSendingStage(stage);
     setReminderStatus(null);
     setReminderError(null);
@@ -304,9 +373,12 @@ export function InvoiceDetailClient({
 
               <div className="mt-3 grid grid-cols-3 gap-3 text-xs">
                 <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-                  <span className="block text-[11px] text-slate-400">Principal</span>
+                  <span className="block text-[11px] text-slate-400">Principal / Paid</span>
                   <span className="font-mono font-semibold text-white">
                     {formatINR(invoice.amount)}
+                  </span>
+                  <span className="block font-mono text-[10px] text-emerald-300">
+                    Paid: {formatINR(invoice.paid_amount)}
                   </span>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
@@ -321,6 +393,61 @@ export function InvoiceDetailClient({
                     {taxImpact.eligible ? formatINR(taxImpact.estimatedBuyerTaxHit) : 'N/A'}
                   </span>
                 </div>
+              </div>
+
+              {/* Manual Status & Partial Payment Tracker (Starter + Pro) */}
+              <div className="mt-4 space-y-3 border-t border-slate-800/80 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-slate-300">
+                    Status Tracking (Starter &amp; Pro):
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['pending', 'partially_paid', 'overdue', 'paid'] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        disabled={isUpdatingStatus}
+                        onClick={() => void handleUpdateInvoiceStatus(st)}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          invoice.status === st
+                            ? 'bg-slate-100 text-slate-950'
+                            : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        {st.replace('_', ' ')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {invoice.status !== 'paid' && (
+                  <form onSubmit={handleRecordPartialPayment} className="flex flex-wrap items-center gap-2">
+                    <label htmlFor="partial-pay-input" className="text-xs text-slate-400">
+                      Record Manual / Partial Payment (₹):
+                    </label>
+                    <input
+                      id="partial-pay-input"
+                      type="text"
+                      inputMode="numeric"
+                      value={partialAmountInput}
+                      onChange={(e) => setPartialAmountInput(e.target.value.replace(/[^0-9]/g, ''))}
+                      placeholder="e.g. 20000"
+                      className="min-h-[36px] w-32 rounded-lg border border-slate-700 bg-slate-950 px-2.5 font-mono text-xs text-white"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isUpdatingStatus || !partialAmountInput}
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-50"
+                    >
+                      <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Record Payment</span>
+                    </button>
+                  </form>
+                )}
+
+                {statusFeedback && (
+                  <p className="text-xs text-emerald-300">{statusFeedback}</p>
+                )}
               </div>
             </div>
           </section>
@@ -338,15 +465,29 @@ export function InvoiceDetailClient({
                   </p>
                 </div>
 
-                <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700">
-                  {isUploadingDoc ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Upload className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
-                  )}
-                  <span>Attach Document</span>
-                  <input type="file" onChange={handleUploadDocument} className="sr-only" />
-                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Document type"
+                    value={docType}
+                    onChange={(e) => setDocType(e.target.value)}
+                    className="min-h-[38px] rounded-lg border border-slate-700 bg-slate-950 px-2.5 text-xs text-slate-200"
+                  >
+                    <option value="purchase_order">Purchase Order</option>
+                    <option value="challan">Delivery Challan</option>
+                    <option value="receipt">Payment Receipt</option>
+                    <option value="eway_bill">E-Way Bill</option>
+                  </select>
+
+                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700">
+                    {isUploadingDoc ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
+                    )}
+                    <span>Attach Document</span>
+                    <input type="file" onChange={handleUploadDocument} className="sr-only" />
+                  </label>
+                </div>
               </div>
 
               {docStatus && (
@@ -361,18 +502,33 @@ export function InvoiceDetailClient({
                       key={`${doc.name}-${idx}`}
                       className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs"
                     >
-                      <div className="flex items-center gap-2 truncate">
-                        <FileText className="h-4 w-4 shrink-0 text-indigo-400" aria-hidden="true" />
-                        <span className="truncate font-medium text-slate-200">{doc.name}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 truncate">
+                          <FileText className="h-4 w-4 shrink-0 text-indigo-400" aria-hidden="true" />
+                          <span className="truncate font-medium text-slate-200">{doc.name}</span>
+                        </div>
+                        <span className="ml-6 block text-[10px] uppercase tracking-wider text-slate-500">
+                          {doc.type.replace('_', ' ')}
+                        </span>
                       </div>
-                      <a
-                        href={doc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 text-[11px] font-medium text-indigo-300 hover:underline"
-                      >
-                        Preview
-                      </a>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <a
+                          href={doc.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-medium text-indigo-300 hover:underline"
+                        >
+                          Open
+                        </a>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${doc.name}`}
+                          onClick={() => void handleDeleteDocument(idx)}
+                          className="rounded p-1 text-slate-500 hover:text-rose-300 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -465,7 +621,21 @@ export function InvoiceDetailClient({
               </div>
 
               {/* Pro Resend Automated Escalation Buttons */}
-              <div className="grid gap-2.5 border-t border-slate-800 pt-4 sm:grid-cols-3">
+              <div className="space-y-3 border-t border-slate-800 pt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="reminder-recipient-email" className="text-xs text-slate-400">
+                    Recipient Email:
+                  </label>
+                  <input
+                    id="reminder-recipient-email"
+                    type="email"
+                    value={recipientEmailInput}
+                    onChange={(e) => setRecipientEmailInput(e.target.value)}
+                    placeholder="accounts@buyer.in"
+                    className="min-h-[36px] flex-1 min-w-[200px] rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs text-slate-100"
+                  />
+                </div>
+                <div className="grid gap-2.5 sm:grid-cols-3">
                 <button
                   type="button"
                   disabled={sendingStage !== null}
@@ -507,6 +677,7 @@ export function InvoiceDetailClient({
                   )}
                   <span>Send 37(2)(g) CA Alert</span>
                 </button>
+              </div>
               </div>
 
               {reminderStatus && (

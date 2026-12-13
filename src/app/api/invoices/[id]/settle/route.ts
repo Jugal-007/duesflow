@@ -68,7 +68,19 @@ export async function POST(
       );
     }
 
-    if (!client) {
+    let invoiceRow: Record<string, unknown> | null = null;
+    if (client) {
+      const { data, error } = await client
+        .from('invoices')
+        .select('*, buyer:buyers(*)')
+        .eq('id', id)
+        .maybeSingle();
+      if (!error && data) {
+        invoiceRow = data as Record<string, unknown>;
+      }
+    }
+
+    if (!client || !invoiceRow) {
       return NextResponse.json({
         ok: true,
         demoFallback: true,
@@ -79,17 +91,7 @@ export async function POST(
       });
     }
 
-    const { data: invoiceRow, error: invErr } = await client
-      .from('invoices')
-      .select('*, buyer:buyers(*)')
-      .eq('id', id)
-      .maybeSingle();
-
-    if (invErr || !invoiceRow) {
-      return NextResponse.json({ error: 'Invoice not found.' }, { status: 404 });
-    }
-
-    const invoice = invoiceRow as Invoice & { buyer?: Buyer | null };
+    const invoice = invoiceRow as unknown as Invoice & { buyer?: Buyer | null };
 
     if (action === 'lock_mandate') {
       const { data: updatedInvoice, error: updateErr } = await client

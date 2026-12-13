@@ -169,6 +169,32 @@ export function DeliverySignaturePad({
     }
   };
 
+  const handleUseDemoChallan = () => {
+    setErrorMsg(null);
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 360;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 640, 360);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, 604, 324);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('DELIVERY CHALLAN VERIFIED', 44, 84);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '18px monospace';
+      ctx.fillText(`INVOICE REF: ${invoiceId.slice(-8).toUpperCase()}`, 44, 136);
+      ctx.fillText(`STAMPED: ${new Date().toISOString().slice(0, 10)}`, 44, 174);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('GOODS RECEIVED IN GOOD CONDITION', 44, 240);
+      setPhotoFile(null);
+      setPhotoPreviewUrl(canvas.toDataURL('image/jpeg', 0.85));
+    }
+  };
+
   const handleCaptureGps = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setGpsStatus('error');
@@ -283,13 +309,22 @@ export function DeliverySignaturePad({
             Delivery Photo / Signed Challan <span aria-hidden="true" className="text-rose-400">*</span>
           </label>
           <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-4">
-            <label
-              htmlFor={photoInputId}
-              className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-700"
-            >
-              <Camera className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-              <span>{photoPreviewUrl ? 'Replace Delivery Photo' : 'Snap or Upload Delivery Photo'}</span>
-            </label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label
+                htmlFor={photoInputId}
+                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-700"
+              >
+                <Camera className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                <span>{photoPreviewUrl ? 'Replace Delivery Photo' : 'Snap or Upload Photo'}</span>
+              </label>
+              <button
+                type="button"
+                onClick={handleUseDemoChallan}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-4 py-2.5 text-xs font-medium text-indigo-200 transition-colors hover:bg-indigo-500/20 cursor-pointer"
+              >
+                <span>Use Sample Challan (Demo)</span>
+              </button>
+            </div>
             <input
               id={photoInputId}
               name="photo"

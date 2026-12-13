@@ -1,17 +1,21 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BadgeCheck,
   Clock,
+  Loader2,
   Lock,
+  Plus,
   ShieldAlert,
   ShieldCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { calculateBuyerScore, formatINR } from '@/lib/finance';
 import { canAccess } from '@/lib/gates';
+import { getSupabase } from '@/lib/supabase';
 import type { Buyer, InvoiceWithRelations } from '@/types/database';
 import { useWorkspace } from '@/components/PlanSwitcher';
 import { UpgradeGate } from '@/components/UpgradeGate';
@@ -53,8 +57,38 @@ export function BuyersClient({
   const { workspace } = useWorkspace();
   const hasProScoring = canAccess('buyer_reliability_score', workspace);
 
+  const [buyers, setBuyers] = useState<Buyer[]>(initialBuyers);
+  const [modalOpen, setModalOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const modalTitleId = useId();
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [avgDelayDays, setAvgDelayDays] = useState('0');
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (modalOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!modalOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [modalOpen]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const handleClose = () => setModalOpen(false);
+    dialog.addEventListener('close', handleClose);
+    return () => dialog.removeEventListener('close', handleClose);
+  }, []);
+
   const enrichedBuyers = useMemo(() => {
-    return initialBuyers.map((buyer) => {
+    return buyers.map((buyer) => {
       const buyerInvoices = initialInvoices.filter(
         (inv) => inv.buyer_id === buyer.id
       );
@@ -76,7 +110,74 @@ export function BuyersClient({
         scoreData,
       };
     });
-  }, [initialBuyers, initialInvoices]);
+  }, [buyers, initialInvoices]);
+
+  const handleAddBuyer = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+    setIsSaving(true);
+
+    try {
+      const parsedDelay = Number(avgDelayDays) || 0;
+      const newBuyer: Buyer = {
+        id: crypto.randomUUID(),
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim() || null,
+        gstin: gstin.trim() || null,
+        avg_delay_days: parsedDelay,
+        on_time_rate: parsedDelay <= 0 ? 100 : Math.max(10, 100 - parsedDelay * 3),
+        dispute_count: 0,
+        created_at: new Date().toISOString(),
+      };
+
+      const client = getSupabase();
+      if (client) {
+        const { data, error } = await client
+          .from('buyers')
+          .insert({
+            name: newBuyer.name,
+            email: newBuyer.email,
+            phone: newBuyer.phone,
+            gstin: newBuyer.gstin,
+            avg_delay_days: newBuyer.avg_delay_days,
+            on_time_rate: newBuyer.on_time_rate,
+          })
+          .select('*')
+          .single();
+
+        if (!error && data) {
+          newBuyer.id = data.id;
+        }
+      }
+
+      setBuyers((prev) => [...prev, newBuyer]);
+      setModalOpen(false);
+      setName('');
+      setEmail('');
+      setPhone('');
+      setGstin('');
+      setAvgDelayDays('0');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleAdjustDispute = async (buyer: Buyer, delta: number) => {
+    const nextDisputes = Math.max(0, buyer.dispute_count + delta);
+    setBuyers((prev) =>
+      prev.map((b) =>
+        b.id === buyer.id ? { ...b, dispute_count: nextDisputes } : b
+      )
+    );
+    const client = getSupabase();
+    if (client) {
+      await client
+        .from('buyers')
+        .update({ dispute_count: nextDisputes })
+        .eq('id', buyer.id);
+    }
+  };
 
   return (
     <div className="space-y-8 pb-12">
@@ -96,16 +197,22 @@ export function BuyersClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
           <span className="rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 text-slate-300">
             Total Buyers: <strong className="font-mono text-white">{enrichedBuyers.length}</strong>
           </span>
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Buyer</span>
+          </button>
         </div>
       </section>
 
-      {!hasProScoring && (
-        <UpgradeGate feature="buyer_reliability_score" />
-      )}
+      {!hasProScoring && <UpgradeGate feature="buyer_reliability_score" />}
 
       <section
         aria-label="Buyer profiles"
@@ -197,13 +304,31 @@ export function BuyersClient({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="text-slate-400">
                         Policy: <strong className="text-slate-200">{scoreData.recommendation}</strong>
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500">
-                        Total Billed {formatINR(totalBilled)}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleAdjustDispute(buyer, 1)}
+                          className="rounded border border-rose-500/35 bg-rose-500/10 px-2 py-0.5 text-[11px] text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+                        >
+                          + Dispute
+                        </button>
+                        {buyer.dispute_count > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => void handleAdjustDispute(buyer, -1)}
+                            className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-700 cursor-pointer"
+                          >
+                            Resolve
+                          </button>
+                        )}
+                        <span className="font-mono text-[11px] text-slate-500">
+                          Billed {formatINR(totalBilled)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -223,6 +348,122 @@ export function BuyersClient({
           );
         })}
       </section>
+
+      {/* Add Buyer Modal */}
+      <dialog
+        ref={dialogRef}
+        {...({ closedby: 'any' } as Record<string, string>)}
+        aria-labelledby={modalTitleId}
+        className="m-auto w-full max-w-md rounded-2xl border border-slate-700/80 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h1 id={modalTitleId} className="text-base font-semibold text-white">
+            Add B2B Buyer Profile
+          </h1>
+          <button
+            type="button"
+            onClick={() => setModalOpen(false)}
+            aria-label="Close add buyer dialog"
+            className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={handleAddBuyer} className="mt-4 space-y-3.5">
+          <div className="space-y-1">
+            <label htmlFor="buyer-name" className="block text-xs text-slate-200">
+              Company / Buyer Name *
+            </label>
+            <input
+              id="buyer-name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g., Gujarat Timber Hub"
+              className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="buyer-email" className="block text-xs text-slate-200">
+              Accounts / Billing Email *
+            </label>
+            <input
+              id="buyer-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="accounts@company.in"
+              className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label htmlFor="buyer-gstin" className="block text-xs text-slate-200">
+                GSTIN
+              </label>
+              <input
+                id="buyer-gstin"
+                type="text"
+                value={gstin}
+                onChange={(e) => setGstin(e.target.value)}
+                placeholder="24AABCA1234F1Z5"
+                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-xs text-white"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="buyer-delay" className="block text-xs text-slate-200">
+                Historical Avg Delay (d)
+              </label>
+              <input
+                id="buyer-delay"
+                type="text"
+                inputMode="numeric"
+                value={avgDelayDays}
+                onChange={(e) => setAvgDelayDays(e.target.value.replace(/[^0-9-]/g, ''))}
+                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-xs text-white"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="buyer-phone" className="block text-xs text-slate-200">
+              WhatsApp Phone
+            </label>
+            <input
+              id="buyer-phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+919825011223"
+              className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-xs text-white"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="min-h-[40px] rounded-lg border border-slate-700 bg-slate-800 px-3.5 text-xs text-slate-300 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+            >
+              {isSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+              <span>Save Buyer</span>
+            </button>
+          </div>
+        </form>
+      </dialog>
     </div>
   );
 }

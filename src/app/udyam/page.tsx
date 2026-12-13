@@ -71,9 +71,12 @@ const UDYAM_STEPS: UdyamStep[] = [
 ];
 
 export default function UdyamGuidePage() {
-  const { workspace, setUdyamRegistered, isUpdating } = useWorkspace();
+  const { workspace, setUdyamRegistered, setUdyamNumber, isUpdating } = useWorkspace();
   const [completedIds, setCompletedIds] = useState<string[]>(() =>
     workspace.udyam_registered ? UDYAM_STEPS.map((s) => s.id) : ['aadhaar', 'pan']
+  );
+  const [udyamInput, setUdyamInput] = useState<string>(
+    workspace.udyam_number ?? 'UDYAM-GJ-24-0018492'
   );
 
   const toggleStep = (id: string) => {
@@ -86,6 +89,9 @@ export default function UdyamGuidePage() {
 
   const handleSimulateVerify = async () => {
     setCompletedIds(UDYAM_STEPS.map((s) => s.id));
+    if (udyamInput.trim()) {
+      await setUdyamNumber(udyamInput.trim());
+    }
     await setUdyamRegistered(true);
   };
 
@@ -138,6 +144,27 @@ export default function UdyamGuidePage() {
                 ? `Workspace is verified under ${workspace.udyam_number ?? 'UDYAM-GJ-24-0018492'}.`
                 : 'Workspace is currently Unregistered — flip Udyam status below to test Section 37(2)(g) enforcement.'}
             </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <label htmlFor="udyam-number-input" className="text-[11px] text-slate-400">
+                Udyam Certificate #:
+              </label>
+              <input
+                id="udyam-number-input"
+                type="text"
+                value={udyamInput}
+                onChange={(e) => setUdyamInput(e.target.value.toUpperCase())}
+                placeholder="UDYAM-GJ-24-0018492"
+                className="min-h-[34px] w-48 rounded-lg border border-slate-700 bg-slate-950 px-2.5 font-mono text-xs text-white"
+              />
+              <button
+                type="button"
+                disabled={isUpdating}
+                onClick={() => void setUdyamNumber(udyamInput)}
+                className="min-h-[34px] rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-[11px] font-medium text-slate-200 hover:bg-slate-700 cursor-pointer"
+              >
+                Save ID
+              </button>
+            </div>
           </div>
 
           <div className="shrink-0">

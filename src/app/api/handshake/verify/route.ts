@@ -150,101 +150,91 @@ export async function POST(req: NextRequest) {
         .eq('id', invoiceId)
         .maybeSingle();
 
-      if (invoiceErr || !invoiceRow) {
-        return NextResponse.json(
-          { error: 'Invoice not found for delivery handshake.' },
-          { status: 404 }
-        );
-      }
+      if (!invoiceErr && invoiceRow) {
+        invoiceAmount = Number(invoiceRow.amount);
 
-      invoiceAmount = Number(invoiceRow.amount);
+        let finalPhotoUrl = photoDataUrl;
+        try {
+          let uploadBytes: Buffer | null = null;
+          let mimeType = 'image/jpeg';
+          let ext = 'jpg';
 
-      let finalPhotoUrl = photoDataUrl;
-      try {
-        let uploadBytes: Buffer | null = null;
-        let mimeType = 'image/jpeg';
-        let ext = 'jpg';
-
-        if (photoFile) {
-          const arrayBuffer = await photoFile.arrayBuffer();
-          uploadBytes = Buffer.from(arrayBuffer);
-          mimeType = photoFile.type || 'image/jpeg';
-          ext = mimeType.split('/')[1]?.replace(/[^a-z0-9]/gi, '') || 'jpg';
-        } else if (photoDataUrl.startsWith('data:image/')) {
-          const match = photoDataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
-          if (match) {
-            mimeType = match[1];
+          if (photoFile) {
+            const arrayBuffer = await photoFile.arrayBuffer();
+            uploadBytes = Buffer.from(arrayBuffer);
+            mimeType = photoFile.type || 'image/jpeg';
             ext = mimeType.split('/')[1]?.replace(/[^a-z0-9]/gi, '') || 'jpg';
-            uploadBytes = Buffer.from(match[2], 'base64');
-          }
-        }
-
-        if (uploadBytes) {
-          const objectPath = `handshakes/${invoiceId}-${Date.now()}.${ext}`;
-          const { error: uploadError } = await client.storage
-            .from('vault')
-            .upload(objectPath, uploadBytes, {
-              contentType: mimeType,
-              upsert: true,
-            });
-
-          if (!uploadError) {
-            const { data: publicUrlData } = client.storage
-              .from('vault')
-              .getPublicUrl(objectPath);
-            if (publicUrlData?.publicUrl) {
-              finalPhotoUrl = publicUrlData.publicUrl;
+          } else if (photoDataUrl.startsWith('data:image/')) {
+            const match = photoDataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+            if (match) {
+              mimeType = match[1];
+              ext = mimeType.split('/')[1]?.replace(/[^a-z0-9]/gi, '') || 'jpg';
+              uploadBytes = Buffer.from(match[2], 'base64');
             }
           }
+
+          if (uploadBytes) {
+            const objectPath = `handshakes/${invoiceId}-${Date.now()}.${ext}`;
+            const { error: uploadError } = await client.storage
+              .from('vault')
+              .upload(objectPath, uploadBytes, {
+                contentType: mimeType,
+                upsert: true,
+              });
+
+            if (!uploadError) {
+              const { data: publicUrlData } = client.storage
+                .from('vault')
+                .getPublicUrl(objectPath);
+              if (publicUrlData?.publicUrl) {
+                finalPhotoUrl = publicUrlData.publicUrl;
+              }
+            }
+          }
+        } catch {
+          // Fallback cleanly to base64 data URL if Storage bucket is unavailable
         }
-      } catch {
-        // Fallback cleanly to base64 data URL if Storage bucket is unavailable
+
+        if (!finalPhotoUrl && photoFile) {
+          const buf = Buffer.from(await photoFile.arrayBuffer());
+          finalPhotoUrl = `data:${photoFile.type || 'image/jpeg'};base64,${buf.toString('base64')}`;
+        }
+
+        const timestamp = new Date().toISOString();
+        const normalizedGps = gpsCoords || 'Not captured';
+        const sha256Hash = generateDeliveryHash({
+          invoiceId,
+          amount: invoiceAmount,
+          timestamp,
+          gpsCoords: normalizedGps,
+          photoUrl: finalPhotoUrl,
+          verifiedEmail,
+        });
+
+        const { data: savedHandshake, error: upsertErr } = await client
+          .from('delivery_handshakes')
+          .upsert(
+            {
+              invoice_id: invoiceId,
+              photo_url: finalPhotoUrl,
+              signature_data_url: signatureDataUrl,
+              gps_coords: gpsCoords || null,
+              verified_email: verifiedEmail,
+              sha256_hash: sha256Hash,
+              verified_at: timestamp,
+            },
+            { onConflict: 'invoice_id' }
+          )
+          .select('*')
+          .single();
+
+        if (!upsertErr && savedHandshake) {
+          return NextResponse.json({
+            handshake: savedHandshake as DeliveryHandshake,
+            monthlyCount: monthlyHandshakesCount + 1,
+          });
+        }
       }
-
-      if (!finalPhotoUrl && photoFile) {
-        const buf = Buffer.from(await photoFile.arrayBuffer());
-        finalPhotoUrl = `data:${photoFile.type || 'image/jpeg'};base64,${buf.toString('base64')}`;
-      }
-
-      const timestamp = new Date().toISOString();
-      const normalizedGps = gpsCoords || 'Not captured';
-      const sha256Hash = generateDeliveryHash({
-        invoiceId,
-        amount: invoiceAmount,
-        timestamp,
-        gpsCoords: normalizedGps,
-        photoUrl: finalPhotoUrl,
-        verifiedEmail,
-      });
-
-      const { data: savedHandshake, error: upsertErr } = await client
-        .from('delivery_handshakes')
-        .upsert(
-          {
-            invoice_id: invoiceId,
-            photo_url: finalPhotoUrl,
-            signature_data_url: signatureDataUrl,
-            gps_coords: gpsCoords || null,
-            verified_email: verifiedEmail,
-            sha256_hash: sha256Hash,
-            verified_at: timestamp,
-          },
-          { onConflict: 'invoice_id' }
-        )
-        .select('*')
-        .single();
-
-      if (upsertErr || !savedHandshake) {
-        return NextResponse.json(
-          { error: upsertErr?.message ?? 'Failed to save delivery handshake.' },
-          { status: 500 }
-        );
-      }
-
-      return NextResponse.json({
-        handshake: savedHandshake as DeliveryHandshake,
-        monthlyCount: monthlyHandshakesCount + 1,
-      });
     }
 
     // Fallback mode when Supabase env vars are not yet configured

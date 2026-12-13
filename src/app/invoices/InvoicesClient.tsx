@@ -9,13 +9,15 @@ import {
   FileText,
   Loader2,
   Plus,
+  Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { formatINR } from '@/lib/finance';
-import { canAccess } from '@/lib/gates';
+import { FREE_HANDSHAKE_LIMIT, canAccess } from '@/lib/gates';
 import { getSupabase } from '@/lib/supabase';
 import type { Buyer, Invoice, InvoiceWithRelations } from '@/types/database';
 import { useWorkspace } from '@/components/PlanSwitcher';
@@ -43,6 +45,7 @@ export function InvoicesClient({
   const [invoices, setInvoices] = useState<InvoiceWithRelations[]>(initialInvoices);
   const [buyers, setBuyers] = useState<Buyer[]>(initialBuyers);
   const [statusFilter, setStatusFilter] = useState<'all' | Invoice['status']>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [showAiGate, setShowAiGate] = useState(false);
@@ -65,11 +68,48 @@ export function InvoicesClient({
   const [formError, setFormError] = useState<string | null>(null);
 
   const canUseAiParse = canAccess('ai_invoice_parse', workspace);
+  const handshakeCount = useMemo(
+    () => invoices.filter((i) => Boolean(i.delivery_handshake)).length,
+    [invoices]
+  );
 
   const filteredInvoices = useMemo(() => {
-    if (statusFilter === 'all') return invoices;
-    return invoices.filter((inv) => inv.status === statusFilter);
-  }, [invoices, statusFilter]);
+    const q = searchQuery.trim().toLowerCase();
+    return invoices.filter((inv) => {
+      if (statusFilter !== 'all' && inv.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        inv.invoice_no.toLowerCase().includes(q) ||
+        (inv.buyer?.name ?? '').toLowerCase().includes(q) ||
+        (inv.buyer?.gstin ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [invoices, searchQuery, statusFilter]);
+
+  const handleLoadSampleGst = () => {
+    if (!canUseAiParse) {
+      setShowAiGate(true);
+      return;
+    }
+    setAiError(null);
+    setSelectedBuyerId('new');
+    setNewBuyerName('Sardar Patel Infra Ltd');
+    setNewBuyerGstin('24AAACS7890K1Z9');
+    setNewBuyerEmail('ap@spinfra.in');
+    setInvoiceNo(`INV-2026-${108 + invoices.length}`);
+    setAmount('92500');
+    setIssueDate(new Date().toISOString().slice(0, 10));
+    setCreditDays('30');
+    setAiSuccess('Loaded sample GST bill fields for quick Pro demo.');
+  };
+
+  const handleDeleteInvoice = async (id: string) => {
+    setInvoices((prev) => prev.filter((inv) => inv.id !== id));
+    const client = getSupabase();
+    if (client) {
+      await client.from('invoices').delete().eq('id', id);
+    }
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -254,11 +294,11 @@ export function InvoicesClient({
             .select('*')
             .single();
 
-          if (buyerErr || !insertedBuyer) {
-            setFormError(buyerErr?.message ?? 'Failed to save new buyer.');
-            return;
+          if (!buyerErr && insertedBuyer) {
+            buyerRecord = insertedBuyer as Buyer;
+          } else {
+            buyerRecord = tempBuyer;
           }
-          buyerRecord = insertedBuyer as Buyer;
         } else {
           buyerRecord = tempBuyer;
         }
@@ -297,21 +337,26 @@ export function InvoicesClient({
           .select('*')
           .single();
 
-        if (invErr || !insertedInv) {
-          setFormError(invErr?.message ?? 'Failed to create invoice.');
-          return;
+        if (!invErr && insertedInv) {
+          createdInvoice = {
+            ...(insertedInv as Invoice),
+            amount: Number(insertedInv.amount),
+            paid_amount: Number(insertedInv.paid_amount ?? 0),
+            credit_days: Number(insertedInv.credit_days),
+            early_discount_pct: Number(insertedInv.early_discount_pct ?? 2),
+            early_discount_days: Number(insertedInv.early_discount_days ?? 10),
+            buyer: buyerRecord,
+            delivery_handshake: null,
+          };
+        } else {
+          createdInvoice = {
+            ...newInvoicePayload,
+            id: crypto.randomUUID(),
+            created_at: new Date().toISOString(),
+            buyer: buyerRecord,
+            delivery_handshake: null,
+          };
         }
-
-        createdInvoice = {
-          ...(insertedInv as Invoice),
-          amount: Number(insertedInv.amount),
-          paid_amount: Number(insertedInv.paid_amount ?? 0),
-          credit_days: Number(insertedInv.credit_days),
-          early_discount_pct: Number(insertedInv.early_discount_pct ?? 2),
-          early_discount_days: Number(insertedInv.early_discount_days ?? 10),
-          buyer: buyerRecord,
-          delivery_handshake: null,
-        };
       } else {
         createdInvoice = {
           ...newInvoicePayload,
@@ -360,32 +405,58 @@ export function InvoicesClient({
         </button>
       </section>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter invoices by status">
-        {(['all', 'pending', 'overdue', 'partially_paid', 'paid'] as const).map((status) => {
-          const active = statusFilter === status;
-          const label =
-            status === 'all'
-              ? 'All'
-              : status === 'partially_paid'
-              ? 'Partial'
-              : status.charAt(0).toUpperCase() + status.slice(1);
-          return (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setStatusFilter(status)}
-              className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? 'bg-slate-100 text-slate-950'
-                  : 'border border-slate-800 bg-slate-900/70 text-slate-300 hover:bg-slate-800 hover:text-white'
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
+      {/* Filter Tabs + Search + Quota Meter */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter invoices by status">
+          {(['all', 'pending', 'overdue', 'partially_paid', 'paid'] as const).map((status) => {
+            const active = statusFilter === status;
+            const label =
+              status === 'all'
+                ? 'All'
+                : status === 'partially_paid'
+                ? 'Partial'
+                : status.charAt(0).toUpperCase() + status.slice(1);
+            return (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setStatusFilter(status)}
+                className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-slate-100 text-slate-950'
+                    : 'border border-slate-800 bg-slate-900/70 text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-[11px] text-slate-300">
+            Handshakes: {workspace.plan === 'pro' ? `${handshakeCount} (Unlimited Pro)` : `${handshakeCount} / ${FREE_HANDSHAKE_LIMIT} Free/mo`}
+          </span>
+
+          <search className="relative">
+            <label htmlFor="invoice-search" className="sr-only">
+              Search invoices
+            </label>
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              id="invoice-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search invoice # or buyer..."
+              className="min-h-[38px] w-56 rounded-lg border border-slate-700/80 bg-slate-900/90 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </search>
+        </div>
       </div>
 
       {/* Invoices Table */}
@@ -475,6 +546,14 @@ export function InvoicesClient({
                             <span>Portal</span>
                             <ExternalLink className="h-3 w-3" aria-hidden="true" />
                           </Link>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${inv.invoice_no}`}
+                            onClick={() => void handleDeleteInvoice(inv.id)}
+                            className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-400 hover:border-rose-500/40 hover:text-rose-300 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -528,22 +607,31 @@ export function InvoicesClient({
             </div>
 
             {canUseAiParse ? (
-              <label
-                htmlFor={aiInputId}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
-              >
-                {isParsingAi ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    <span>Extracting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Upload PDF/Image</span>
-                  </>
-                )}
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleLoadSampleGst}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-500/20 cursor-pointer"
+                >
+                  Sample GST Bill
+                </button>
+                <label
+                  htmlFor={aiInputId}
+                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                >
+                  {isParsingAi ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      <span>Extracting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Upload PDF/Image</span>
+                    </>
+                  )}
+                </label>
+              </div>
             ) : (
               <button
                 type="button"

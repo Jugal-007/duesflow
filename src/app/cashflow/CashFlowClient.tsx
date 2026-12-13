@@ -26,8 +26,11 @@ export function CashFlowClient({
   initialInvoices,
   initialExpenses,
 }: CashFlowClientProps) {
-  const { workspace } = useWorkspace();
+  const { workspace, setCashBalance } = useWorkspace();
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+  const [cashInput, setCashInput] = useState<string>(
+    String(workspace.current_cash_balance)
+  );
 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Payroll');
@@ -141,12 +144,34 @@ export function CashFlowClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2">
-            <span className="text-slate-400">Starting Cash:</span>{' '}
-            <strong className="font-mono text-white">
-              {formatINR(forecast.startingBalance)}
-            </strong>
-          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const val = Number(cashInput);
+              if (Number.isFinite(val) && val >= 0) {
+                void setCashBalance(val);
+              }
+            }}
+            className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-1.5"
+          >
+            <label htmlFor="cash-balance-input" className="text-slate-400">
+              Bank Cash (₹):
+            </label>
+            <input
+              id="cash-balance-input"
+              type="text"
+              inputMode="numeric"
+              value={cashInput}
+              onChange={(e) => setCashInput(e.target.value.replace(/[^0-9]/g, ''))}
+              className="w-24 rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-xs font-semibold text-white"
+            />
+            <button
+              type="submit"
+              className="rounded bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+            >
+              Update
+            </button>
+          </form>
           <div className="rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2">
             <span className="text-slate-400">Day 30 Projected:</span>{' '}
             <strong

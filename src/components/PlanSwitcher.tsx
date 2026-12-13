@@ -20,6 +20,8 @@ interface WorkspaceContextValue {
   isUpdating: boolean;
   setPlan: (plan: PlanTier) => Promise<void>;
   setUdyamRegistered: (registered: boolean) => Promise<void>;
+  setCashBalance: (balance: number) => Promise<void>;
+  setUdyamNumber: (udyamNumber: string) => Promise<void>;
   refreshWorkspace: () => Promise<void>;
 }
 
@@ -28,6 +30,8 @@ const WorkspaceContext = createContext<WorkspaceContextValue>({
   isUpdating: false,
   setPlan: async () => {},
   setUdyamRegistered: async () => {},
+  setCashBalance: async () => {},
+  setUdyamNumber: async () => {},
   refreshWorkspace: async () => {},
 });
 
@@ -110,7 +114,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [refreshWorkspace]);
 
   const updateWorkspace = useCallback(
-    async (patch: Partial<Pick<WorkspaceSettings, 'plan' | 'udyam_registered'>>) => {
+    async (
+      patch: Partial<
+        Pick<
+          WorkspaceSettings,
+          'plan' | 'udyam_registered' | 'current_cash_balance' | 'udyam_number'
+        >
+      >
+    ) => {
       setIsUpdating(true);
       let nextState: WorkspaceSettings = { ...workspace, ...patch };
       setWorkspace(nextState);
@@ -164,6 +175,21 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [updateWorkspace, workspace.udyam_registered]
   );
 
+  const setCashBalance = useCallback(
+    async (current_cash_balance: number) => {
+      const sanitized = Math.max(0, Math.round(current_cash_balance));
+      await updateWorkspace({ current_cash_balance: sanitized });
+    },
+    [updateWorkspace]
+  );
+
+  const setUdyamNumber = useCallback(
+    async (udyam_number: string) => {
+      await updateWorkspace({ udyam_number: udyam_number.trim() || null });
+    },
+    [updateWorkspace]
+  );
+
   return (
     <WorkspaceContext.Provider
       value={{
@@ -171,6 +197,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         isUpdating,
         setPlan,
         setUdyamRegistered,
+        setCashBalance,
+        setUdyamNumber,
         refreshWorkspace,
       }}
     >
