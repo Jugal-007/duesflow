@@ -91,7 +91,7 @@ export function DeliverySignaturePad({
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = '#0f172a';
   }, []);
 
   useEffect(() => {
@@ -176,19 +176,19 @@ export function DeliverySignaturePad({
     canvas.height = 360;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, 640, 360);
-      ctx.strokeStyle = '#10b981';
+      ctx.strokeStyle = '#059669';
       ctx.lineWidth = 4;
       ctx.strokeRect(18, 18, 604, 324);
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 26px sans-serif';
       ctx.fillText('DELIVERY CHALLAN VERIFIED', 44, 84);
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#475569';
       ctx.font = '18px monospace';
       ctx.fillText(`INVOICE REF: ${invoiceId.slice(-8).toUpperCase()}`, 44, 136);
       ctx.fillText(`STAMPED: ${new Date().toISOString().slice(0, 10)}`, 44, 174);
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = '#059669';
       ctx.fillText('GOODS RECEIVED IN GOOD CONDITION', 44, 240);
       setPhotoFile(null);
       setPhotoPreviewUrl(canvas.toDataURL('image/jpeg', 0.85));
@@ -283,44 +283,42 @@ export function DeliverySignaturePad({
         method="POST"
         onSubmit={handleSubmit}
         aria-labelledby={formHeadingId}
-        className="space-y-5 rounded-2xl border border-slate-800 bg-slate-900/75 p-5 shadow-lg"
+        className="card-surface space-y-5 p-5 sm:p-6"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Step 1 • Zero-Dispute Delivery Handshake
-            </span>
-            <h2
-              id={formHeadingId}
-              className="mt-2 text-base font-semibold tracking-tight text-slate-100"
-            >
-              Confirm Goods Received &amp; Generate SHA-256 Proof
-            </h2>
-          </div>
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Step 1 · Zero-Dispute Delivery Handshake
+          </span>
+          <h2
+            id={formHeadingId}
+            className="mt-2 text-base font-semibold tracking-tight text-slate-900"
+          >
+            Confirm Goods Received &amp; Generate SHA-256 Proof
+          </h2>
         </div>
 
         {/* Delivery Photo Upload / Camera */}
         <div className="space-y-2">
           <label
             htmlFor={photoInputId}
-            className="block text-xs font-medium text-slate-200"
+            className="block text-xs font-medium text-slate-700"
           >
-            Delivery Photo / Signed Challan <span aria-hidden="true" className="text-rose-400">*</span>
+            Delivery Photo / Signed Challan <span aria-hidden="true" className="text-rose-600">*</span>
           </label>
-          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
             <div className="grid gap-2 sm:grid-cols-2">
               <label
                 htmlFor={photoInputId}
-                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-700"
+                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50"
               >
-                <Camera className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                <Camera className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                 <span>{photoPreviewUrl ? 'Replace Delivery Photo' : 'Snap or Upload Photo'}</span>
               </label>
               <button
                 type="button"
                 onClick={handleUseDemoChallan}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-4 py-2.5 text-xs font-medium text-indigo-200 transition-colors hover:bg-indigo-500/20 cursor-pointer"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
               >
                 <span>Use Sample Challan (Demo)</span>
               </button>
@@ -335,7 +333,7 @@ export function DeliverySignaturePad({
               className="sr-only"
             />
             {photoPreviewUrl ? (
-              <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
+              <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photoPreviewUrl}
@@ -344,8 +342,8 @@ export function DeliverySignaturePad({
                 />
               </div>
             ) : (
-              <p className="text-center text-xs text-slate-400">
-                Upload a photo of delivered goods or stamped challan (JPEG/PNG).
+              <p className="text-center text-xs text-slate-500">
+                Upload a photo of delivered goods or use the sample challan for desktop demos.
               </p>
             )}
           </div>
@@ -354,20 +352,20 @@ export function DeliverySignaturePad({
         {/* HTML5 Canvas Signature Pad */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200">
-              <PenTool className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              Receiver Signature <span aria-hidden="true" className="text-rose-400">*</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+              <PenTool className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              Receiver Signature <span aria-hidden="true" className="text-rose-600">*</span>
             </span>
             <button
               type="button"
               onClick={handleClearSignature}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-700 hover:text-white cursor-pointer"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
             >
               <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear</span>
             </button>
           </div>
-          <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950">
+          <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-50 shadow-inner">
             <canvas
               ref={canvasRef}
               onPointerDown={handlePointerDown}
@@ -378,7 +376,7 @@ export function DeliverySignaturePad({
               className="block h-40 w-full touch-none cursor-crosshair"
             />
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Draw your signature with a finger, stylus, or mouse.
           </p>
         </div>
@@ -386,21 +384,21 @@ export function DeliverySignaturePad({
         {/* Optional GPS Capture + Buyer Email */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <span className="block text-xs font-medium text-slate-200">
+            <span className="block text-xs font-medium text-slate-700">
               Delivery GPS Coordinates (Optional)
             </span>
             <button
               type="button"
               onClick={handleCaptureGps}
               disabled={gpsStatus === 'loading'}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 cursor-pointer disabled:opacity-60"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer disabled:opacity-60"
             >
               {gpsStatus === 'loading' ? (
-                <Loader2 className="h-4 w-4 animate-spin text-indigo-400" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 animate-spin text-indigo-600" aria-hidden="true" />
               ) : gpsStatus === 'captured' ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
               ) : (
-                <MapPin className="h-4 w-4 text-indigo-400" aria-hidden="true" />
+                <MapPin className="h-4 w-4 text-indigo-600" aria-hidden="true" />
               )}
               <span>
                 {gpsCoords
@@ -415,9 +413,9 @@ export function DeliverySignaturePad({
           <div className="space-y-1.5">
             <label
               htmlFor={emailInputId}
-              className="block text-xs font-medium text-slate-200"
+              className="block text-xs font-medium text-slate-700"
             >
-              Buyer Confirmation Email <span aria-hidden="true" className="text-rose-400">*</span>
+              Buyer Confirmation Email <span aria-hidden="true" className="text-rose-600">*</span>
             </label>
             <input
               id={emailInputId}
@@ -436,9 +434,9 @@ export function DeliverySignaturePad({
               aria-describedby={emailHelpId}
               aria-invalid={errorMsg ? 'true' : undefined}
               placeholder="accounts@buyer.in"
-              className="min-h-[44px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-base text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none sm:text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none sm:text-sm"
             />
-            <span id={emailHelpId} className="block text-[11px] text-slate-400">
+            <span id={emailHelpId} className="block text-[11px] text-slate-500">
               Stamped into the immutable SHA-256 audit hash.
             </span>
           </div>
@@ -449,7 +447,7 @@ export function DeliverySignaturePad({
           aria-live="polite"
           className={
             errorMsg
-              ? 'rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200'
+              ? 'rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700'
               : 'sr-only'
           }
         >
@@ -459,7 +457,7 @@ export function DeliverySignaturePad({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-500 cursor-pointer disabled:opacity-60"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
         >
           {isSubmitting ? (
             <>

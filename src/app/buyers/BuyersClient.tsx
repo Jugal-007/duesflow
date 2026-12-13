@@ -28,24 +28,24 @@ export interface BuyersClientProps {
 function getTierStyles(tier: 'green' | 'amber' | 'red') {
   if (tier === 'green') {
     return {
-      badge: 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300',
-      bar: 'bg-emerald-500',
-      text: 'text-emerald-300',
+      badge: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+      bar: 'bg-emerald-600',
+      text: 'text-emerald-700',
       Icon: ShieldCheck,
     };
   }
   if (tier === 'amber') {
     return {
-      badge: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
+      badge: 'border-amber-200 bg-amber-50 text-amber-800',
       bar: 'bg-amber-500',
-      text: 'text-amber-300',
+      text: 'text-amber-700',
       Icon: AlertTriangle,
     };
   }
   return {
-    badge: 'border-rose-500/35 bg-rose-500/15 text-rose-300',
-    bar: 'bg-rose-500',
-    text: 'text-rose-300',
+    badge: 'border-rose-200 bg-rose-50 text-rose-700',
+    bar: 'bg-rose-600',
+    text: 'text-rose-700',
     Icon: ShieldAlert,
   };
 }
@@ -192,31 +192,31 @@ export function BuyersClient({
   };
 
   return (
-    <div className="animate-fade-up space-y-8 pb-12">
-      <section className="flex flex-col gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="animate-fade-up space-y-6 pb-10">
+      <section className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900 px-3 py-1 text-[11px] font-medium text-slate-300">
-            <Users className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-2xs">
+            <Users className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
             B2B Credit Counterparty Intelligence
           </span>
-          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             Buyers &amp; Reliability Scores
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-400">
+          <p className="mt-1 max-w-2xl text-sm text-slate-600">
             {hasProScoring
               ? 'Full 0–100 credit risk scores and credit enforcement rules active across all B2B buyers.'
-              : 'Starter shows basic Avg. Days Late badges. Upgrade to Pro for 0–100 Reliability Scores and credit risk guardrails.'}
+              : 'Starter shows basic Avg. Days Late badges. Upgrade to Pro for 0–100 Reliability Scores and credit guardrails.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 text-slate-300">
-            Total Buyers: <strong className="font-mono text-white">{enrichedBuyers.length}</strong>
+          <span className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-600 shadow-2xs">
+            Total Buyers: <strong className="font-mono text-slate-900">{enrichedBuyers.length}</strong>
           </span>
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Add Buyer</span>
@@ -227,18 +227,18 @@ export function BuyersClient({
       {!hasProScoring ? (
         <UpgradeGate feature="buyer_reliability_score" />
       ) : (
-        <div className="grid grid-cols-3 gap-3 text-xs">
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/20 px-4 py-3">
-            <span className="text-slate-400">Reliable (80–100)</span>
-            <p className="mt-0.5 font-mono text-lg font-bold text-emerald-300">{tierCounts.green}</p>
+        <div className="grid grid-cols-3 gap-4 text-xs">
+          <div className="card-surface border-l-4 border-l-emerald-600 px-4 py-3.5">
+            <span className="font-medium text-slate-500">Reliable (80–100)</span>
+            <p className="mt-1 font-mono text-xl font-bold text-emerald-700">{tierCounts.green}</p>
           </div>
-          <div className="rounded-xl border border-amber-500/25 bg-amber-950/20 px-4 py-3">
-            <span className="text-slate-400">Slow Payer (50–79)</span>
-            <p className="mt-0.5 font-mono text-lg font-bold text-amber-300">{tierCounts.amber}</p>
+          <div className="card-surface border-l-4 border-l-amber-500 px-4 py-3.5">
+            <span className="font-medium text-slate-500">Slow Payer (50–79)</span>
+            <p className="mt-1 font-mono text-xl font-bold text-amber-700">{tierCounts.amber}</p>
           </div>
-          <div className="rounded-xl border border-rose-500/25 bg-rose-950/20 px-4 py-3">
-            <span className="text-slate-400">High Risk (&lt;50)</span>
-            <p className="mt-0.5 font-mono text-lg font-bold text-rose-300">{tierCounts.red}</p>
+          <div className="card-surface border-l-4 border-l-rose-600 px-4 py-3.5">
+            <span className="font-medium text-slate-500">High Risk (&lt;50)</span>
+            <p className="mt-1 font-mono text-xl font-bold text-rose-700">{tierCounts.red}</p>
           </div>
         </div>
       )}
@@ -252,127 +252,127 @@ export function BuyersClient({
           const TierIcon = styles.Icon;
 
           return (
-            <article key={buyer.id} className="bezel-outer">
-              <div className="bezel-inner flex h-full flex-col justify-between gap-5 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-semibold text-white">
-                      {buyer.name}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      {buyer.email}
-                      {buyer.gstin ? ` • GSTIN ${buyer.gstin}` : ''}
-                    </p>
-                  </div>
+            <article key={buyer.id} className="card-surface card-hover flex flex-col justify-between gap-4 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">
+                    {buyer.name}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {buyer.email}
+                    {buyer.gstin ? (
+                      <>
+                        {' · GSTIN '}
+                        <span className="font-mono text-slate-700">{buyer.gstin}</span>
+                      </>
+                    ) : null}
+                  </p>
+                </div>
 
-                  {/* Always visible on Free & Pro: Avg Days Late Badge */}
-                  <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold ${
-                      buyer.avg_delay_days <= 0
-                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                        : buyer.avg_delay_days <= 10
-                        ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
-                        : 'border-rose-500/35 bg-rose-500/10 text-rose-300'
-                    }`}
-                  >
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    {buyer.avg_delay_days > 0
-                      ? `+${buyer.avg_delay_days}d Avg Late`
-                      : `${Math.abs(buyer.avg_delay_days)}d Early`}
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold ${
+                    buyer.avg_delay_days <= 0
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : buyer.avg_delay_days <= 10
+                      ? 'border-amber-200 bg-amber-50 text-amber-800'
+                      : 'border-rose-200 bg-rose-50 text-rose-700'
+                  }`}
+                >
+                  <Clock className="h-3 w-3" aria-hidden="true" />
+                  {buyer.avg_delay_days > 0
+                    ? `+${buyer.avg_delay_days}d Late`
+                    : `${Math.abs(buyer.avg_delay_days)}d Early`}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 text-xs">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+                  <span className="block text-[11px] text-slate-500">Open Exposure</span>
+                  <span className="mt-0.5 block font-mono font-semibold text-slate-900 tabular-nums">
+                    {formatINR(totalExposure)}
                   </span>
                 </div>
-
-                {/* Basic Metrics */}
-                <div className="grid grid-cols-3 gap-3 text-xs">
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-3">
-                    <span className="block text-[11px] text-slate-400">Open Exposure</span>
-                    <span className="mt-0.5 block font-mono font-semibold text-white tabular-nums">
-                      {formatINR(totalExposure)}
-                    </span>
-                  </div>
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-3">
-                    <span className="block text-[11px] text-slate-400">On-Time Rate</span>
-                    <span className="mt-0.5 block font-mono font-semibold text-slate-200 tabular-nums">
-                      {buyer.on_time_rate}%
-                    </span>
-                  </div>
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-3">
-                    <span className="block text-[11px] text-slate-400">Disputes / Inv</span>
-                    <span className="mt-0.5 block font-mono font-semibold text-slate-200 tabular-nums">
-                      {buyer.dispute_count} / {invoiceCount}
-                    </span>
-                  </div>
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+                  <span className="block text-[11px] text-slate-500">On-Time Rate</span>
+                  <span className="mt-0.5 block font-mono font-semibold text-slate-900 tabular-nums">
+                    {buyer.on_time_rate}%
+                  </span>
                 </div>
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+                  <span className="block text-[11px] text-slate-500">Disputes / Inv</span>
+                  <span className="mt-0.5 block font-mono font-semibold text-slate-900 tabular-nums">
+                    {buyer.dispute_count} / {invoiceCount}
+                  </span>
+                </div>
+              </div>
 
-                {/* Pro Section: Full 0-100 Reliability Score & Recommendation */}
-                {hasProScoring ? (
-                  <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <TierIcon className={`h-4 w-4 ${styles.text}`} aria-hidden="true" />
-                        <span className="text-xs font-semibold text-slate-200">
-                          Reliability Score
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${styles.badge}`}
-                        >
-                          {scoreData.label}
-                        </span>
-                        <span className={`font-mono text-lg font-bold tabular-nums ${styles.text}`}>
-                          {scoreData.score}/100
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${styles.bar}`}
-                        style={{ width: `${scoreData.score}%` }}
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="text-slate-400">
-                        Policy: <strong className="text-slate-200">{scoreData.recommendation}</strong>
+              {hasProScoring ? (
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <TierIcon className={`h-4 w-4 ${styles.text}`} aria-hidden="true" />
+                      <span className="text-xs font-semibold text-slate-800">
+                        Reliability Score
                       </span>
-                      <div className="flex items-center gap-2">
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${styles.badge}`}
+                      >
+                        {scoreData.label}
+                      </span>
+                      <span className={`font-mono text-lg font-bold tabular-nums ${styles.text}`}>
+                        {scoreData.score}/100
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${styles.bar}`}
+                      style={{ width: `${scoreData.score}%` }}
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-600">
+                      Policy: <strong className="text-slate-900">{scoreData.recommendation}</strong>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleAdjustDispute(buyer, 1)}
+                        className="rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 hover:bg-rose-100 cursor-pointer"
+                      >
+                        + Dispute
+                      </button>
+                      {buyer.dispute_count > 0 && (
                         <button
                           type="button"
-                          onClick={() => void handleAdjustDispute(buyer, 1)}
-                          className="rounded border border-rose-500/35 bg-rose-500/10 px-2 py-0.5 text-[11px] text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+                          onClick={() => void handleAdjustDispute(buyer, -1)}
+                          className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
                         >
-                          + Dispute
+                          Resolve
                         </button>
-                        {buyer.dispute_count > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => void handleAdjustDispute(buyer, -1)}
-                            className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-700 cursor-pointer"
-                          >
-                            Resolve
-                          </button>
-                        )}
-                        <span className="font-mono text-[11px] text-slate-500">
-                          Billed {formatINR(totalBilled)}
-                        </span>
-                      </div>
+                      )}
+                      <span className="font-mono text-[11px] text-slate-500">
+                        {formatINR(totalBilled)}
+                      </span>
                     </div>
                   </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-slate-800 bg-slate-950/50 px-4 py-3 text-xs text-slate-400">
-                    <span className="inline-flex items-center gap-2">
-                      <Lock className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
-                      0–100 Reliability Score &amp; Credit Guardrail locked on Starter
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-indigo-300">
-                      <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                      Pro
-                    </span>
-                  </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+                  <span className="inline-flex items-center gap-2">
+                    <Lock className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                    0–100 Reliability Score &amp; Credit Guardrail locked on Starter
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                    Pro
+                  </span>
+                </div>
+              )}
             </article>
           );
         })}
@@ -383,17 +383,17 @@ export function BuyersClient({
         ref={dialogRef}
         {...({ closedby: 'any' } as Record<string, string>)}
         aria-labelledby={modalTitleId}
-        className="m-auto w-full max-w-md rounded-2xl border border-slate-700/80 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+        className="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h1 id={modalTitleId} className="text-base font-semibold text-white">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h1 id={modalTitleId} className="text-base font-semibold text-slate-900">
             Add B2B Buyer Profile
           </h1>
           <button
             type="button"
             onClick={() => setModalOpen(false)}
             aria-label="Close add buyer dialog"
-            className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white cursor-pointer"
+            className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -401,7 +401,7 @@ export function BuyersClient({
 
         <form onSubmit={handleAddBuyer} className="mt-4 space-y-3.5">
           <div className="space-y-1">
-            <label htmlFor="buyer-name" className="block text-xs text-slate-200">
+            <label htmlFor="buyer-name" className="block text-xs font-medium text-slate-700">
               Company / Buyer Name *
             </label>
             <input
@@ -411,12 +411,12 @@ export function BuyersClient({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Gujarat Timber Hub"
-              className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+              className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="buyer-email" className="block text-xs text-slate-200">
+            <label htmlFor="buyer-email" className="block text-xs font-medium text-slate-700">
               Accounts / Billing Email *
             </label>
             <input
@@ -426,13 +426,13 @@ export function BuyersClient({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="accounts@company.in"
-              className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+              className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="buyer-gstin" className="block text-xs text-slate-200">
+              <label htmlFor="buyer-gstin" className="block text-xs font-medium text-slate-700">
                 GSTIN
               </label>
               <input
@@ -441,13 +441,13 @@ export function BuyersClient({
                 value={gstin}
                 onChange={(e) => setGstin(e.target.value)}
                 placeholder="24AABCA1234F1Z5"
-                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-xs text-white"
+                className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900"
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="buyer-delay" className="block text-xs text-slate-200">
-                Historical Avg Delay (d)
+              <label htmlFor="buyer-delay" className="block text-xs font-medium text-slate-700">
+                Avg Delay (days)
               </label>
               <input
                 id="buyer-delay"
@@ -455,13 +455,13 @@ export function BuyersClient({
                 inputMode="numeric"
                 value={avgDelayDays}
                 onChange={(e) => setAvgDelayDays(e.target.value.replace(/[^0-9-]/g, ''))}
-                className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-xs text-white"
+                className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="buyer-phone" className="block text-xs text-slate-200">
+            <label htmlFor="buyer-phone" className="block text-xs font-medium text-slate-700">
               WhatsApp Phone
             </label>
             <input
@@ -470,7 +470,7 @@ export function BuyersClient({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+919825011223"
-              className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-xs text-white"
+              className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900"
             />
           </div>
 
@@ -478,14 +478,14 @@ export function BuyersClient({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="min-h-[40px] rounded-lg border border-slate-700 bg-slate-800 px-3.5 text-xs text-slate-300 cursor-pointer"
+              className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
             >
               {isSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               <span>Save Buyer</span>

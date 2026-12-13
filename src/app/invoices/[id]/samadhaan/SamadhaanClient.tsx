@@ -61,11 +61,11 @@ export function SamadhaanClient({
     return (
       <div className="space-y-6 py-4">
         <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
             <Scale className="h-3.5 w-3.5" aria-hidden="true" />
             Pro + Udyam Legal Export
           </span>
-          <h1 className="mt-3 text-2xl font-semibold text-white">
+          <h1 className="mt-3 text-2xl font-semibold text-slate-900">
             MSME Samadhaan Evidence Packet
           </h1>
         </div>
@@ -75,12 +75,12 @@ export function SamadhaanClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-12">
+    <div className="animate-fade-up mx-auto max-w-4xl space-y-6 pb-12">
       {/* Non-Printable Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 print:hidden">
+      <div className="card-surface flex flex-wrap items-center justify-between gap-3 p-4 print:hidden">
         <Link
           href={`/invoices/${invoice.id}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to {invoice.invoice_no}
@@ -89,7 +89,7 @@ export function SamadhaanClient({
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 cursor-pointer"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer"
         >
           <Printer className="h-4 w-4" aria-hidden="true" />
           <span>Print / Save as PDF</span>
@@ -97,7 +97,7 @@ export function SamadhaanClient({
       </div>
 
       {/* Formal Print-Ready Legal Evidence Bundle */}
-      <article className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-10 print:border-0 print:p-0 print:shadow-none">
+      <article className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg sm:p-10 print:border-0 print:p-0 print:shadow-none">
         {/* Document Masthead */}
         <header className="border-b-2 border-slate-900 pb-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -148,7 +148,7 @@ export function SamadhaanClient({
               GSTIN: {invoice.buyer?.gstin ?? 'Not Provided'}
             </p>
             <p className="mt-1 text-xs text-slate-600">
-              Email: {invoice.buyer?.email ?? '—'} • Phone: {invoice.buyer?.phone ?? '—'}
+              Email: {invoice.buyer?.email ?? '—'} · Phone: {invoice.buyer?.phone ?? '—'}
             </p>
           </div>
         </section>
@@ -166,7 +166,7 @@ export function SamadhaanClient({
                     Invoice Number &amp; Issue Date
                   </th>
                   <td className="px-4 py-2.5 font-mono text-slate-950">
-                    {invoice.invoice_no} • Issued {invoice.issue_date} (Due {invoice.due_date})
+                    {invoice.invoice_no} · Issued {invoice.issue_date} (Due {invoice.due_date})
                   </td>
                 </tr>
                 <tr>
@@ -182,7 +182,7 @@ export function SamadhaanClient({
                     Overdue Duration &amp; Statutory Interest Rate
                   </th>
                   <td className="px-4 py-2.5 font-mono text-slate-950">
-                    {pricing.overdueDays} days past {invoice.credit_days}d credit • 3x RBI Bank Rate ({workspace.rbi_bank_rate}% × 3 = {(workspace.rbi_bank_rate * 3).toFixed(2)}% p.a. compounded monthly)
+                    {pricing.overdueDays} days past {invoice.credit_days}d credit · 3x RBI Bank Rate ({workspace.rbi_bank_rate}% × 3 = {(workspace.rbi_bank_rate * 3).toFixed(2)}% p.a. compounded monthly)
                   </td>
                 </tr>
                 <tr>
@@ -206,7 +206,7 @@ export function SamadhaanClient({
                     Buyer Income Tax Sec 37(2)(g) Disallowance
                   </th>
                   <td className="px-4 py-2.5 font-mono text-slate-900">
-                    {formatINR(taxImpact.disallowedExpense)} disallowed deduction • Est. 30% extra tax hit:{' '}
+                    {formatINR(taxImpact.disallowedExpense)} disallowed deduction · Est. 30% extra tax hit:{' '}
                     <strong className="text-rose-700">{formatINR(taxImpact.estimatedBuyerTaxHit)}</strong>
                   </td>
                 </tr>
@@ -228,7 +228,7 @@ export function SamadhaanClient({
                   Verified by {invoice.delivery_handshake.verified_email}
                 </span>
                 <span className="font-mono text-slate-700">
-                  {new Date(invoice.delivery_handshake.verified_at).toLocaleString('en-IN')} • GPS:{' '}
+                  {new Date(invoice.delivery_handshake.verified_at).toLocaleString('en-IN')} · GPS:{' '}
                   {invoice.delivery_handshake.gps_coords ?? 'Not captured'}
                 </span>
               </div>

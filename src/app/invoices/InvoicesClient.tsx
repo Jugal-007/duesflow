@@ -53,7 +53,6 @@ export function InvoicesClient({
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiSuccess, setAiSuccess] = useState<string | null>(null);
 
-  // Form fields
   const [selectedBuyerId, setSelectedBuyerId] = useState<string>(
     initialBuyers[0]?.id ?? 'new'
   );
@@ -100,7 +99,7 @@ export function InvoicesClient({
     setAmount('92500');
     setIssueDate(new Date().toISOString().slice(0, 10));
     setCreditDays('30');
-    setAiSuccess('Loaded sample GST bill fields for quick Pro demo.');
+    setAiSuccess('Loaded sample GST bill fields into the form.');
   };
 
   const handleDeleteInvoice = async (id: string) => {
@@ -379,26 +378,26 @@ export function InvoicesClient({
   };
 
   return (
-    <div className="animate-fade-up space-y-7 pb-12">
+    <div className="animate-fade-up space-y-6 pb-10">
       {/* Header */}
-      <section className="flex flex-col gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <section className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900 px-3 py-1 text-[11px] font-medium text-slate-300">
-            <FileText className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-2xs">
+            <FileText className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
             Programmable Ledger &amp; Statutory Countdown
           </span>
-          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             Invoices &amp; AI Ingestion
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-400">
-            Create invoices manually on Starter or auto-extract GST PDFs via Gemini 2.5 Flash on Pro. Track 15/45-day MSMED statutory ceilings.
+          <p className="mt-1 max-w-2xl text-sm text-slate-600">
+            Create invoices manually on Starter or auto-extract GST PDFs via Gemini 2.5 Flash on Pro. Track 15/45-day MSMED ceilings.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-500 cursor-pointer"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 cursor-pointer"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Invoice</span>
@@ -407,7 +406,11 @@ export function InvoicesClient({
 
       {/* Filter Tabs + Search + Quota Meter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter invoices by status">
+        <div
+          className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs"
+          role="group"
+          aria-label="Filter invoices by status"
+        >
           {(['all', 'pending', 'overdue', 'partially_paid', 'paid'] as const).map((status) => {
             const active = statusFilter === status;
             const label =
@@ -422,10 +425,10 @@ export function InvoicesClient({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatusFilter(status)}
-                className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium cursor-pointer ${
                   active
-                    ? 'bg-slate-100 text-slate-950'
-                    : 'border border-slate-800 bg-slate-900/70 text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 {label}
@@ -435,8 +438,13 @@ export function InvoicesClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-[11px] text-slate-300">
-            Handshakes: {workspace.plan === 'pro' ? `${handshakeCount} (Unlimited Pro)` : `${handshakeCount} / ${FREE_HANDSHAKE_LIMIT} Free/mo`}
+          <span className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-2xs">
+            Handshakes:{' '}
+            <strong className="font-mono text-slate-900">
+              {workspace.plan === 'pro'
+                ? `${handshakeCount} (Unlimited)`
+                : `${handshakeCount} / ${FREE_HANDSHAKE_LIMIT} Free`}
+            </strong>
           </span>
 
           <search className="relative">
@@ -453,115 +461,125 @@ export function InvoicesClient({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search invoice # or buyer..."
-              className="min-h-[38px] w-56 rounded-lg border border-slate-700/80 bg-slate-900/90 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="min-h-[38px] w-56 rounded-xl border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none"
             />
           </search>
         </div>
       </div>
 
       {/* Invoices Table */}
-      <section className="bezel-outer">
-        <div className="bezel-inner overflow-hidden">
-          <div tabIndex={0} role="region" aria-label="All invoices table" className="overflow-x-auto">
-            <table className="w-full min-w-[780px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-800/80 bg-slate-900/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th scope="col" className="px-5 py-3">Invoice</th>
-                  <th scope="col" className="px-4 py-3">Buyer</th>
-                  <th scope="col" className="px-4 py-3 text-right">Amount</th>
-                  <th scope="col" className="px-4 py-3">45-Day Statutory Window</th>
-                  <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3">Handshake</th>
-                  <th scope="col" className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/70">
-                {filteredInvoices.map((inv) => {
-                  const elapsed = getDaysSince(inv.issue_date);
-                  const remaining45 = 45 - elapsed;
-                  return (
-                    <tr key={inv.id} className="transition-colors hover:bg-slate-800/35">
-                      <th scope="row" className="px-5 py-3.5 font-mono font-semibold text-white">
-                        <Link href={`/invoices/${inv.id}`} className="hover:text-indigo-300 hover:underline">
-                          {inv.invoice_no}
-                        </Link>
-                      </th>
-                      <td className="px-4 py-3.5">
-                        <div className="font-medium text-slate-200">{inv.buyer?.name ?? 'Buyer'}</div>
-                        <div className="font-mono text-[11px] text-slate-400">
-                          {inv.buyer?.gstin ?? inv.buyer?.email ?? ''}
+      <section className="card-surface overflow-hidden">
+        <div tabIndex={0} role="region" aria-label="All invoices table" className="overflow-x-auto">
+          <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th scope="col" className="px-6 py-3.5">Invoice</th>
+                <th scope="col" className="px-4 py-3.5">Buyer</th>
+                <th scope="col" className="px-4 py-3.5 text-right">Amount</th>
+                <th scope="col" className="px-4 py-3.5">45-Day Statutory Window</th>
+                <th scope="col" className="px-4 py-3.5">Status</th>
+                <th scope="col" className="px-4 py-3.5">Handshake</th>
+                <th scope="col" className="px-6 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredInvoices.map((inv) => {
+                const elapsed = getDaysSince(inv.issue_date);
+                const remaining45 = 45 - elapsed;
+                const progressPct = Math.min(100, Math.round((elapsed / 45) * 100));
+                return (
+                  <tr key={inv.id} className="transition-colors hover:bg-slate-50/90">
+                    <th scope="row" className="px-6 py-4 font-mono font-semibold text-slate-900">
+                      <Link href={`/invoices/${inv.id}`} className="hover:text-emerald-700 hover:underline">
+                        {inv.invoice_no}
+                      </Link>
+                    </th>
+                    <td className="px-4 py-4">
+                      <div className="font-medium text-slate-900">{inv.buyer?.name ?? 'Buyer'}</div>
+                      <div className="font-mono text-[11px] text-slate-500">
+                        {inv.buyer?.gstin ?? inv.buyer?.email ?? ''}
+                      </div>
+                    </td>
+                    <td className="px-4 py-4 text-right font-mono font-semibold text-slate-900 tabular-nums">
+                      {formatINR(inv.amount)}
+                    </td>
+                    <td className="px-4 py-4">
+                      {inv.status === 'paid' ? (
+                        <span className="font-medium text-emerald-700">Settled</span>
+                      ) : (
+                        <div className="w-36 space-y-1">
+                          <div className="flex justify-between text-[11px]">
+                            <span className={remaining45 < 0 ? 'font-semibold text-rose-600' : 'text-slate-600'}>
+                              {remaining45 >= 0 ? `${remaining45}d left` : `+${Math.abs(remaining45)}d overdue`}
+                            </span>
+                            <span className="font-mono text-slate-500">{elapsed}/45d</span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                            <div
+                              className={`h-full rounded-full ${
+                                remaining45 < 0 ? 'bg-rose-600' : elapsed > 30 ? 'bg-amber-500' : 'bg-emerald-600'
+                              }`}
+                              style={{ width: `${progressPct}%` }}
+                            />
+                          </div>
                         </div>
-                      </td>
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-white tabular-nums">
-                        {formatINR(inv.amount)}
-                      </td>
-                      <td className="px-4 py-3.5 font-mono">
-                        {inv.status === 'paid' ? (
-                          <span className="text-emerald-300">Settled</span>
-                        ) : remaining45 >= 0 ? (
-                          <span className="text-slate-300">
-                            Day {elapsed} / 45d ({remaining45}d left)
-                          </span>
-                        ) : (
-                          <span className="text-rose-300">
-                            Breached +{Math.abs(remaining45)}d
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span
-                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                            inv.status === 'paid'
-                              ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                              : inv.status === 'overdue'
-                              ? 'border-rose-500/35 bg-rose-500/10 text-rose-300'
-                              : 'border-indigo-500/35 bg-indigo-500/10 text-indigo-300'
-                          }`}
-                        >
-                          {inv.status.replace('_', ' ')}
+                      )}
+                    </td>
+                    <td className="px-4 py-4">
+                      <span
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
+                          inv.status === 'paid'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : inv.status === 'overdue'
+                            ? 'border-rose-200 bg-rose-50 text-rose-700'
+                            : inv.status === 'partially_paid'
+                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                            : 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                        }`}
+                      >
+                        {inv.status.replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4">
+                      {inv.delivery_handshake ? (
+                        <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          Verified
                         </span>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        {inv.delivery_handshake ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-300">
-                            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                            Verified
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">Awaiting</span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-2">
-                          <Link
-                            href={`/invoices/${inv.id}`}
-                            className="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:bg-slate-700"
-                          >
-                            Manage &amp; Vault
-                          </Link>
-                          <Link
-                            href={`/i/${inv.public_token}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-medium text-indigo-300 hover:bg-indigo-500/20"
-                          >
-                            <span>Portal</span>
-                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                          </Link>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${inv.invoice_no}`}
-                            onClick={() => void handleDeleteInvoice(inv.id)}
-                            className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-400 hover:border-rose-500/40 hover:text-rose-300 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      ) : (
+                        <span className="text-slate-400">Awaiting</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        <Link
+                          href={`/invoices/${inv.id}`}
+                          className="btn-tactile rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Manage &amp; Vault
+                        </Link>
+                        <Link
+                          href={`/i/${inv.public_token}`}
+                          className="btn-tactile inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                        >
+                          <span>Portal</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${inv.invoice_no}`}
+                          onClick={() => void handleDeleteInvoice(inv.id)}
+                          className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -570,14 +588,14 @@ export function InvoicesClient({
         ref={dialogRef}
         {...({ closedby: 'any' } as Record<string, string>)}
         aria-labelledby={modalTitleId}
-        className="m-auto w-full max-w-xl rounded-2xl border border-slate-700/80 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+        className="m-auto w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <h1 id={modalTitleId} className="text-lg font-semibold text-white">
+            <h1 id={modalTitleId} className="text-lg font-semibold text-slate-900">
               Create Smart MSME Invoice
             </h1>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-slate-500">
               Auto-fill from a GST invoice PDF/image with Gemini Pro or enter details manually.
             </p>
           </div>
@@ -585,22 +603,22 @@ export function InvoicesClient({
             type="button"
             onClick={() => setModalOpen(false)}
             aria-label="Close add invoice dialog"
-            className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer"
+            className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* AI GST PDF Auto-Fill Dropzone */}
-        <div className="mt-4 rounded-xl border border-dashed border-indigo-500/40 bg-indigo-950/20 p-4">
+        <div className="mt-4 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Sparkles className="h-4 w-4 text-indigo-400" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 text-indigo-600" aria-hidden="true" />
               <div>
-                <p className="text-xs font-semibold text-indigo-100">
+                <p className="text-xs font-semibold text-slate-900">
                   AI Auto-Fill from GST PDF / Image (Pro)
                 </p>
-                <p className="text-[11px] text-indigo-200/75">
+                <p className="text-[11px] text-slate-600">
                   Gemini 2.5 Flash extracts Buyer, GSTIN, Invoice #, Amount &amp; Dates.
                 </p>
               </div>
@@ -611,13 +629,13 @@ export function InvoicesClient({
                 <button
                   type="button"
                   onClick={handleLoadSampleGst}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-500/20 cursor-pointer"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-50 cursor-pointer"
                 >
                   Sample GST Bill
                 </button>
                 <label
                   htmlFor={aiInputId}
-                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
                   {isParsingAi ? (
                     <>
@@ -636,7 +654,7 @@ export function InvoicesClient({
               <button
                 type="button"
                 onClick={() => setShowAiGate(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Unlock AI Auto-Fill</span>
@@ -652,13 +670,13 @@ export function InvoicesClient({
           </div>
 
           {aiSuccess && (
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs text-emerald-300">
+            <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {aiSuccess}
             </p>
           )}
           {aiError && (
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs text-rose-300">
+            <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-rose-700">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               {aiError}
             </p>
@@ -668,7 +686,7 @@ export function InvoicesClient({
         {/* Manual Form */}
         <form method="POST" onSubmit={handleCreateInvoice} className="mt-5 space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="buyer-select" className="block text-xs font-medium text-slate-200">
+            <label htmlFor="buyer-select" className="block text-xs font-medium text-slate-700">
               Buyer
             </label>
             <select
@@ -676,7 +694,7 @@ export function InvoicesClient({
               name="buyerId"
               value={selectedBuyerId}
               onChange={(e) => setSelectedBuyerId(e.target.value)}
-              className="min-h-[42px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none"
+              className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
             >
               {buyers.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -688,9 +706,9 @@ export function InvoicesClient({
           </div>
 
           {selectedBuyerId === 'new' && (
-            <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 sm:grid-cols-3">
+            <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-3">
               <div className="space-y-1">
-                <label htmlFor="new-buyer-name" className="block text-[11px] text-slate-300">
+                <label htmlFor="new-buyer-name" className="block text-[11px] font-medium text-slate-700">
                   Buyer Name *
                 </label>
                 <input
@@ -699,11 +717,11 @@ export function InvoicesClient({
                   required
                   value={newBuyerName}
                   onChange={(e) => setNewBuyerName(e.target.value)}
-                  className="min-h-[38px] w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white"
+                  className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="new-buyer-email" className="block text-[11px] text-slate-300">
+                <label htmlFor="new-buyer-email" className="block text-[11px] font-medium text-slate-700">
                   Email *
                 </label>
                 <input
@@ -712,11 +730,11 @@ export function InvoicesClient({
                   required
                   value={newBuyerEmail}
                   onChange={(e) => setNewBuyerEmail(e.target.value)}
-                  className="min-h-[38px] w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white"
+                  className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="new-buyer-gstin" className="block text-[11px] text-slate-300">
+                <label htmlFor="new-buyer-gstin" className="block text-[11px] font-medium text-slate-700">
                   GSTIN
                 </label>
                 <input
@@ -724,7 +742,7 @@ export function InvoicesClient({
                   type="text"
                   value={newBuyerGstin}
                   onChange={(e) => setNewBuyerGstin(e.target.value)}
-                  className="min-h-[38px] w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 font-mono text-xs text-white"
+                  className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs text-slate-900"
                 />
               </div>
             </div>
@@ -732,7 +750,7 @@ export function InvoicesClient({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="inv-no" className="block text-xs font-medium text-slate-200">
+              <label htmlFor="inv-no" className="block text-xs font-medium text-slate-700">
                 Invoice Number *
               </label>
               <input
@@ -741,12 +759,12 @@ export function InvoicesClient({
                 required
                 value={invoiceNo}
                 onChange={(e) => setInvoiceNo(e.target.value)}
-                className="min-h-[42px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-sm text-white"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="inv-amount" className="block text-xs font-medium text-slate-200">
+              <label htmlFor="inv-amount" className="block text-xs font-medium text-slate-700">
                 Amount (INR ₹) *
               </label>
               <input
@@ -756,14 +774,14 @@ export function InvoicesClient({
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
-                className="min-h-[42px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-sm text-white"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="inv-issue-date" className="block text-xs font-medium text-slate-200">
+              <label htmlFor="inv-issue-date" className="block text-xs font-medium text-slate-700">
                 Issue Date *
               </label>
               <input
@@ -772,12 +790,12 @@ export function InvoicesClient({
                 required
                 value={issueDate}
                 onChange={(e) => setIssueDate(e.target.value)}
-                className="min-h-[42px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-sm text-white"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="inv-credit-days" className="block text-xs font-medium text-slate-200">
+              <label htmlFor="inv-credit-days" className="block text-xs font-medium text-slate-700">
                 Credit Terms (1–45 Days MSMED Cap)
               </label>
               <input
@@ -787,13 +805,13 @@ export function InvoicesClient({
                 required
                 value={creditDays}
                 onChange={(e) => setCreditDays(e.target.value.replace(/[^0-9]/g, ''))}
-                className="min-h-[42px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3 font-mono text-sm text-white"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900"
               />
             </div>
           </div>
 
           {formError && (
-            <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {formError}
             </p>
           )}
@@ -802,14 +820,14 @@ export function InvoicesClient({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="min-h-[42px] rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-700 cursor-pointer"
+              className="min-h-[42px] rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
             >
               {isSaving ? (
                 <>

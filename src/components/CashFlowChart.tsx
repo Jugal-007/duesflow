@@ -35,14 +35,14 @@ function CustomCashFlowTooltip({
   const point = payload[0].payload;
 
   return (
-    <div className="w-64 rounded-xl border border-slate-700/90 bg-slate-900/95 p-3.5 text-xs shadow-2xl">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-        <span className="font-semibold text-white">
-          Day {point.day} • {point.label}
+    <div className="w-64 rounded-xl border border-slate-200 bg-white p-3.5 text-xs shadow-xl">
+      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span className="font-semibold text-slate-900">
+          Day {point.day} · {point.label}
         </span>
         <span
           className={`font-mono font-bold tabular-nums ${
-            point.isCrunch ? 'text-rose-400' : 'text-emerald-400'
+            point.isCrunch ? 'text-rose-600' : 'text-emerald-600'
           }`}
         >
           {formatINR(point.balance)}
@@ -53,10 +53,10 @@ function CustomCashFlowTooltip({
         <ul className="mt-2 space-y-1.5">
           {point.events.map((ev, idx) => (
             <li key={`${ev.title}-${idx}`} className="flex items-center justify-between gap-2">
-              <span className="truncate text-slate-300">{ev.title}</span>
+              <span className="truncate text-slate-600">{ev.title}</span>
               <span
                 className={`shrink-0 font-mono font-semibold tabular-nums ${
-                  ev.type === 'inflow' ? 'text-emerald-400' : 'text-rose-400'
+                  ev.type === 'inflow' ? 'text-emerald-600' : 'text-rose-600'
                 }`}
               >
                 {ev.type === 'inflow' ? '+' : '-'}
@@ -66,7 +66,7 @@ function CustomCashFlowTooltip({
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-[11px] text-slate-400">No inflows or outflows scheduled.</p>
+        <p className="mt-2 text-[11px] text-slate-500">No inflows or outflows scheduled.</p>
       )}
     </div>
   );
@@ -85,30 +85,30 @@ export function CashFlowChart({ series }: CashFlowChartProps) {
   return (
     <div className="h-80 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={series} margin={{ top: 16, right: 16, left: 8, bottom: 8 }}>
+        <AreaChart data={series} margin={{ top: 16, right: 16, left: 4, bottom: 8 }}>
           <defs>
             <linearGradient id="cashflowStroke" x1="0" y1="0" x2="0" y2="1">
-              <stop offset={zeroOffset} stopColor="#6366f1" stopOpacity={1} />
-              <stop offset={zeroOffset} stopColor="#f43f5e" stopOpacity={1} />
+              <stop offset={zeroOffset} stopColor="#059669" stopOpacity={1} />
+              <stop offset={zeroOffset} stopColor="#e11d48" stopOpacity={1} />
             </linearGradient>
             <linearGradient id="cashflowFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset={0} stopColor="#6366f1" stopOpacity={0.32} />
-              <stop offset={zeroOffset} stopColor="#6366f1" stopOpacity={0.04} />
-              <stop offset={zeroOffset} stopColor="#f43f5e" stopOpacity={0.14} />
-              <stop offset={1} stopColor="#f43f5e" stopOpacity={0.42} />
+              <stop offset={0} stopColor="#059669" stopOpacity={0.22} />
+              <stop offset={zeroOffset} stopColor="#059669" stopOpacity={0.03} />
+              <stop offset={zeroOffset} stopColor="#e11d48" stopOpacity={0.12} />
+              <stop offset={1} stopColor="#e11d48" stopOpacity={0.32} />
             </linearGradient>
           </defs>
 
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis
             dataKey="label"
-            stroke="#64748b"
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
+            stroke="#94a3b8"
+            tick={{ fill: '#64748b', fontSize: 11 }}
             interval={4}
           />
           <YAxis
-            stroke="#64748b"
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
+            stroke="#94a3b8"
+            tick={{ fill: '#64748b', fontSize: 11 }}
             tickFormatter={(val: number) =>
               val === 0 ? '₹0' : `${val < 0 ? '-' : ''}₹${Math.abs(Math.round(val / 1000))}k`
             }
@@ -116,7 +116,7 @@ export function CashFlowChart({ series }: CashFlowChartProps) {
           <Tooltip content={<CustomCashFlowTooltip />} />
           <ReferenceLine
             y={0}
-            stroke="#f43f5e"
+            stroke="#e11d48"
             strokeDasharray="5 5"
             strokeWidth={1.5}
           />
@@ -126,7 +126,7 @@ export function CashFlowChart({ series }: CashFlowChartProps) {
             stroke="url(#cashflowStroke)"
             strokeWidth={2.5}
             fill="url(#cashflowFill)"
-            activeDot={{ r: 5, fill: '#ffffff', stroke: '#6366f1', strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: '#059669', stroke: '#ffffff', strokeWidth: 2 }}
           />
         </AreaChart>
       </ResponsiveContainer>

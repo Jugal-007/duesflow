@@ -230,7 +230,8 @@ export function InvoiceDetailClient({
       return;
     }
 
-    const recipientEmail = recipientEmailInput.trim() || invoice.buyer?.email || 'accounts@buyer.in';
+    const recipientEmail =
+      recipientEmailInput.trim() || invoice.buyer?.email || 'accounts@buyer.in';
     setSendingStage(stage);
     setReminderStatus(null);
     setReminderError(null);
@@ -264,12 +265,13 @@ export function InvoiceDetailClient({
       setInvoice((prev) => ({
         ...prev,
         reminder_logs:
-          data.reminder_logs ?? (data.log ? [...prev.reminder_logs, data.log] : prev.reminder_logs),
+          data.reminder_logs ??
+          (data.log ? [...prev.reminder_logs, data.log] : prev.reminder_logs),
       }));
 
       setReminderStatus(
         data.emailSent
-          ? `Real email dispatched to ${recipientEmail} (${stage.replaceAll('_', ' ')}).`
+          ? `Real email dispatched (${stage.replaceAll('_', ' ')}) — logged in audit trail.`
           : `Audit reminder recorded for ${recipientEmail} (${stage.replaceAll('_', ' ')}).`
       );
     } catch {
@@ -301,346 +303,211 @@ export function InvoiceDetailClient({
   const statutoryProgressPct = Math.min(100, Math.round((daysSinceIssue / 45) * 100));
 
   return (
-    <div className="animate-fade-up space-y-7 pb-12">
+    <div className="animate-fade-up space-y-6 pb-10">
       {/* Top Breadcrumb + Samadhaan Export */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-5">
         <div className="space-y-1">
           <Link
             href="/invoices"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to Invoices
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-mono text-2xl font-bold text-white">
+            <h1 className="font-mono text-2xl font-bold text-slate-900">
               {invoice.invoice_no}
             </h1>
             <span
-              className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+              className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
                 invoice.status === 'paid'
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                   : invoice.status === 'overdue'
-                  ? 'border-rose-500/35 bg-rose-500/10 text-rose-300'
-                  : 'border-indigo-500/35 bg-indigo-500/10 text-indigo-300'
+                  ? 'border-rose-200 bg-rose-50 text-rose-700'
+                  : invoice.status === 'partially_paid'
+                  ? 'border-amber-200 bg-amber-50 text-amber-800'
+                  : 'border-indigo-200 bg-indigo-50 text-indigo-700'
               }`}
             >
               {invoice.status.replace('_', ' ')}
             </span>
           </div>
-          <p className="text-xs text-slate-400">
-            Buyer: <strong className="text-slate-200">{invoice.buyer?.name ?? 'Buyer'}</strong> •{' '}
-            {invoice.buyer?.gstin ?? 'No GSTIN'} • Due {invoice.due_date}
+          <p className="text-xs text-slate-600">
+            Buyer: <strong className="text-slate-900">{invoice.buyer?.name ?? 'Buyer'}</strong> ·{' '}
+            <span className="font-mono">{invoice.buyer?.gstin ?? 'No GSTIN'}</span> · Due{' '}
+            <span className="font-mono">{invoice.due_date}</span>
           </p>
         </div>
 
         <Link
           href={`/invoices/${invoice.id}/samadhaan`}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-500"
+          className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
         >
           <Scale className="h-4 w-4" aria-hidden="true" />
           <span>Export MSME Samadhaan Legal Packet</span>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left 2 Columns: Countdown, Vault, Reminders */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* 15/45-Day Statutory Countdown */}
-          <section className="bezel-outer">
-            <div className="bezel-inner p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-white">
-                  MSMED Act 15 / 45-Day Statutory Countdown
-                </h2>
-                <span className="font-mono text-xs text-slate-300">
-                  Day {daysSinceIssue} of 45 max statutory limit
+      {/* Above-the-Fold 12-Col Grid */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left 8 Columns: Statutory Countdown + Reminders + Document Vault */}
+        <div className="space-y-6 lg:col-span-8">
+          {/* 15/45-Day Statutory Countdown + Status Tracker */}
+          <section className="card-surface p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                MSMED Act 15 / 45-Day Statutory Countdown
+              </h2>
+              <span className="text-xs font-medium text-slate-600">
+                Day <strong className="font-mono text-slate-900">{daysSinceIssue}</strong> of 45 max ceiling
+              </span>
+            </div>
+
+            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  daysSinceIssue > 45
+                    ? 'bg-rose-600'
+                    : daysSinceIssue > invoice.credit_days
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-600'
+                }`}
+                style={{ width: `${statutoryProgressPct}%` }}
+              />
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-3 text-xs">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <span className="block text-[11px] text-slate-500">Principal / Paid</span>
+                <span className="font-mono font-semibold text-slate-900">
+                  {formatINR(invoice.amount)}
+                </span>
+                <span className="block font-mono text-[10px] text-emerald-700">
+                  Paid: {formatINR(invoice.paid_amount)}
                 </span>
               </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <span className="block text-[11px] text-slate-500">Live Payable Today</span>
+                <span className="font-mono font-semibold text-indigo-700">
+                  {formatINR(pricing.payable)}
+                </span>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <span className="block text-[11px] text-slate-500">Buyer Sec 37(2)(g) Hit</span>
+                <span className="font-mono font-semibold text-rose-600">
+                  {taxImpact.eligible ? formatINR(taxImpact.estimatedBuyerTaxHit) : 'N/A'}
+                </span>
+              </div>
+            </div>
 
-              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className={`h-full rounded-full transition-all ${
-                    daysSinceIssue > 45
-                      ? 'bg-rose-500'
-                      : daysSinceIssue > invoice.credit_days
-                      ? 'bg-amber-500'
-                      : 'bg-emerald-500'
-                  }`}
-                  style={{ width: `${statutoryProgressPct}%` }}
+            {/* Manual Status & Partial Payment Tracker */}
+            <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-700">
+                  Manual Status Tracking:
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['pending', 'partially_paid', 'overdue', 'paid'] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      disabled={isUpdatingStatus}
+                      onClick={() => void handleUpdateInvoiceStatus(st)}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize cursor-pointer ${
+                        invoice.status === st
+                          ? 'bg-slate-900 text-white'
+                          : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {st.replace('_', ' ')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {invoice.status !== 'paid' && (
+                <form onSubmit={handleRecordPartialPayment} className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="partial-pay-input" className="text-xs text-slate-600">
+                    Record Payment (₹):
+                  </label>
+                  <input
+                    id="partial-pay-input"
+                    type="text"
+                    inputMode="numeric"
+                    value={partialAmountInput}
+                    onChange={(e) => setPartialAmountInput(e.target.value.replace(/[^0-9]/g, ''))}
+                    placeholder="e.g. 20000"
+                    className="min-h-[36px] w-32 rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs text-slate-900"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isUpdatingStatus || !partialAmountInput}
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                  >
+                    <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Record Payment</span>
+                  </button>
+                </form>
+              )}
+
+              {statusFeedback && (
+                <p className="text-xs font-medium text-emerald-700">{statusFeedback}</p>
+              )}
+            </div>
+          </section>
+
+          {/* Reminders & Statutory Escalation Panel (Moved Above Document Vault for immediate visibility) */}
+          <section className="card-surface space-y-4 p-5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                Reminders &amp; Statutory Escalation
+              </h2>
+              <p className="text-xs text-slate-500">
+                Free WhatsApp &amp; mailto reminders are always available. Pro sends automated Resend staged emails &amp; Section 37(2)(g) CA alerts.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-tactile inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                <MessageCircle className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <span>Share on WhatsApp (Free)</span>
+              </a>
+
+              <a
+                href={mailtoHref}
+                className="btn-tactile inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Mail className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                <span>Basic Email (mailto:)</span>
+              </a>
+            </div>
+
+            <div className="space-y-3 border-t border-slate-200 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor="reminder-recipient-email" className="text-xs font-medium text-slate-600">
+                  Recipient Email:
+                </label>
+                <input
+                  id="reminder-recipient-email"
+                  type="email"
+                  value={recipientEmailInput}
+                  onChange={(e) => setRecipientEmailInput(e.target.value)}
+                  placeholder="accounts@buyer.in"
+                  className="min-h-[36px] flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900"
                 />
               </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-3 text-xs">
-                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-                  <span className="block text-[11px] text-slate-400">Principal / Paid</span>
-                  <span className="font-mono font-semibold text-white">
-                    {formatINR(invoice.amount)}
-                  </span>
-                  <span className="block font-mono text-[10px] text-emerald-300">
-                    Paid: {formatINR(invoice.paid_amount)}
-                  </span>
-                </div>
-                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-                  <span className="block text-[11px] text-slate-400">Live Payable Today</span>
-                  <span className="font-mono font-semibold text-indigo-300">
-                    {formatINR(pricing.payable)}
-                  </span>
-                </div>
-                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-                  <span className="block text-[11px] text-slate-400">Buyer Sec 37(2)(g) Hit</span>
-                  <span className="font-mono font-semibold text-rose-300">
-                    {taxImpact.eligible ? formatINR(taxImpact.estimatedBuyerTaxHit) : 'N/A'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Manual Status & Partial Payment Tracker (Starter + Pro) */}
-              <div className="mt-4 space-y-3 border-t border-slate-800/80 pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-slate-300">
-                    Status Tracking (Starter &amp; Pro):
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(['pending', 'partially_paid', 'overdue', 'paid'] as const).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        disabled={isUpdatingStatus}
-                        onClick={() => void handleUpdateInvoiceStatus(st)}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                          invoice.status === st
-                            ? 'bg-slate-100 text-slate-950'
-                            : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
-                        }`}
-                      >
-                        {st.replace('_', ' ')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {invoice.status !== 'paid' && (
-                  <form onSubmit={handleRecordPartialPayment} className="flex flex-wrap items-center gap-2">
-                    <label htmlFor="partial-pay-input" className="text-xs text-slate-400">
-                      Record Manual / Partial Payment (₹):
-                    </label>
-                    <input
-                      id="partial-pay-input"
-                      type="text"
-                      inputMode="numeric"
-                      value={partialAmountInput}
-                      onChange={(e) => setPartialAmountInput(e.target.value.replace(/[^0-9]/g, ''))}
-                      placeholder="e.g. 20000"
-                      className="min-h-[36px] w-32 rounded-lg border border-slate-700 bg-slate-950 px-2.5 font-mono text-xs text-white"
-                    />
-                    <button
-                      type="submit"
-                      disabled={isUpdatingStatus || !partialAmountInput}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-50"
-                    >
-                      <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Record Payment</span>
-                    </button>
-                  </form>
-                )}
-
-                {statusFeedback && (
-                  <p className="text-xs text-emerald-300">{statusFeedback}</p>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Document Vault & SHA-256 Delivery Proof */}
-          <section className="bezel-outer">
-            <div className="bezel-inner space-y-5 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-white">
-                    Document Vault &amp; Delivery Proof
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Attach POs, signed challans, and receipts; immutable SHA-256 buyer handshake proof is sealed below.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    aria-label="Document type"
-                    value={docType}
-                    onChange={(e) => setDocType(e.target.value)}
-                    className="min-h-[38px] rounded-lg border border-slate-700 bg-slate-950 px-2.5 text-xs text-slate-200"
-                  >
-                    <option value="purchase_order">Purchase Order</option>
-                    <option value="challan">Delivery Challan</option>
-                    <option value="receipt">Payment Receipt</option>
-                    <option value="eway_bill">E-Way Bill</option>
-                  </select>
-
-                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700">
-                    {isUploadingDoc ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Upload className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
-                    )}
-                    <span>Attach Document</span>
-                    <input type="file" onChange={handleUploadDocument} className="sr-only" />
-                  </label>
-                </div>
-              </div>
-
-              {docStatus && (
-                <p className="text-xs text-emerald-300">{docStatus}</p>
-              )}
-
-              {/* Attached Documents */}
-              {invoice.documents.length > 0 ? (
-                <ul className="grid gap-2.5 sm:grid-cols-2">
-                  {invoice.documents.map((doc, idx) => (
-                    <li
-                      key={`${doc.name}-${idx}`}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 truncate">
-                          <FileText className="h-4 w-4 shrink-0 text-indigo-400" aria-hidden="true" />
-                          <span className="truncate font-medium text-slate-200">{doc.name}</span>
-                        </div>
-                        <span className="ml-6 block text-[10px] uppercase tracking-wider text-slate-500">
-                          {doc.type.replace('_', ' ')}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <a
-                          href={doc.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[11px] font-medium text-indigo-300 hover:underline"
-                        >
-                          Open
-                        </a>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${doc.name}`}
-                          onClick={() => void handleDeleteDocument(idx)}
-                          className="rounded p-1 text-slate-500 hover:text-rose-300 cursor-pointer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 p-3 text-xs text-slate-400">
-                  No POs or receipts attached yet.
-                </p>
-              )}
-
-              {/* SHA-256 Delivery Handshake Card */}
-              {invoice.delivery_handshake ? (
-                <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/20 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
-                      <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                      SHA-256 Delivery Handshake Verified
-                    </span>
-                    <span className="font-mono text-[11px] text-emerald-300/80">
-                      {invoice.delivery_handshake.verified_email}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={invoice.delivery_handshake.photo_url}
-                      alt="Verified delivery photo"
-                      className="h-28 w-full rounded-lg border border-slate-800 object-cover"
-                    />
-                    <div className="flex flex-col justify-between rounded-lg border border-slate-800 bg-slate-950 p-2.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={invoice.delivery_handshake.signature_data_url}
-                        alt="Buyer signature"
-                        className="h-16 w-full object-contain"
-                      />
-                      <span className="font-mono text-[10px] text-slate-400">
-                        GPS: {invoice.delivery_handshake.gps_coords ?? 'Not captured'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-2 rounded-lg bg-slate-950/90 px-3 py-2 font-mono text-[11px] text-emerald-300">
-                    <Fingerprint className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="break-all">{invoice.delivery_handshake.sha256_hash}</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-950/20 p-3.5 text-xs text-amber-200">
-                  <span>Delivery Handshake not yet signed by buyer. Share the QR Smart Link on the right.</span>
-                  <Link href={`/i/${invoice.public_token}`} className="font-semibold underline">
-                    Open Buyer Handshake →
-                  </Link>
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Reminders & Escalation Panel */}
-          <section className="bezel-outer">
-            <div className="bezel-inner space-y-4 p-5">
-              <div>
-                <h2 className="text-sm font-semibold text-white">
-                  Reminders &amp; Statutory Escalation
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Free manual WhatsApp &amp; mailto reminders are always available. Pro unlocks automated Resend staged emails &amp; Section 37(2)(g) CA notices.
-                </p>
-              </div>
-
-              {/* Free Tier Actions */}
-              <div className="flex flex-wrap gap-2.5">
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>Share on WhatsApp (Free)</span>
-                </a>
-
-                <a
-                  href={mailtoHref}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
-                >
-                  <Mail className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                  <span>Basic Email (mailto:)</span>
-                </a>
-              </div>
-
-              {/* Pro Resend Automated Escalation Buttons */}
-              <div className="space-y-3 border-t border-slate-800 pt-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <label htmlFor="reminder-recipient-email" className="text-xs text-slate-400">
-                    Recipient Email:
-                  </label>
-                  <input
-                    id="reminder-recipient-email"
-                    type="email"
-                    value={recipientEmailInput}
-                    onChange={(e) => setRecipientEmailInput(e.target.value)}
-                    placeholder="accounts@buyer.in"
-                    className="min-h-[36px] flex-1 min-w-[200px] rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs text-slate-100"
-                  />
-                </div>
-                <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="grid gap-2.5 sm:grid-cols-3">
                 <button
                   type="button"
                   disabled={sendingStage !== null}
                   onClick={() => void handleSendReminder('pre_due')}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 cursor-pointer disabled:opacity-60"
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer disabled:opacity-60"
                 >
                   {sendingStage === 'pre_due' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -654,7 +521,7 @@ export function InvoiceDetailClient({
                   type="button"
                   disabled={sendingStage !== null}
                   onClick={() => void handleSendReminder('due_smart_link')}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 cursor-pointer disabled:opacity-60"
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer disabled:opacity-60"
                 >
                   {sendingStage === 'due_smart_link' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -668,7 +535,7 @@ export function InvoiceDetailClient({
                   type="button"
                   disabled={sendingStage !== null}
                   onClick={() => void handleSendReminder('overdue_37_2_g')}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 cursor-pointer disabled:opacity-60"
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer disabled:opacity-60"
                 >
                   {sendingStage === 'overdue_37_2_g' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -678,69 +545,198 @@ export function InvoiceDetailClient({
                   <span>Send 37(2)(g) CA Alert</span>
                 </button>
               </div>
+            </div>
+
+            {reminderStatus && (
+              <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+                {reminderStatus}
+              </p>
+            )}
+            {reminderError && (
+              <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                {reminderError}
+              </p>
+            )}
+
+            <div className="space-y-2 border-t border-slate-200 pt-3">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Audit Trail ({invoice.reminder_logs.length})
+              </h3>
+              {invoice.reminder_logs.length === 0 ? (
+                <p className="text-xs text-slate-500">No automated reminders logged yet.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {invoice.reminder_logs.map((log, idx) => (
+                    <li
+                      key={`${log.sent_at}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-mono font-semibold text-indigo-700">
+                          {log.stage}
+                        </span>
+                        <span className="mx-2 text-slate-400">·</span>
+                        <span className="font-medium text-slate-800">{log.recipient}</span>
+                        {log.note ? (
+                          <p className="text-[11px] text-slate-500">{log.note}</p>
+                        ) : null}
+                      </div>
+                      <span className="font-mono text-[11px] text-slate-500">
+                        {new Date(log.sent_at).toLocaleString('en-IN')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+
+          {/* Document Vault & SHA-256 Delivery Proof */}
+          <section className="card-surface space-y-5 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Document Vault &amp; Delivery Proof
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Attach POs, signed challans, and receipts; immutable SHA-256 buyer handshake proof is sealed below.
+                </p>
               </div>
 
-              {reminderStatus && (
-                <p role="status" className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-                  {reminderStatus}
-                </p>
-              )}
-              {reminderError && (
-                <p role="alert" className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-                  {reminderError}
-                </p>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Document type"
+                  value={docType}
+                  onChange={(e) => setDocType(e.target.value)}
+                  className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-800"
+                >
+                  <option value="purchase_order">Purchase Order</option>
+                  <option value="challan">Delivery Challan</option>
+                  <option value="receipt">Payment Receipt</option>
+                  <option value="eway_bill">E-Way Bill</option>
+                </select>
 
-              {/* Reminder Audit Trail */}
-              <div className="space-y-2 border-t border-slate-800 pt-3">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Audit Trail ({invoice.reminder_logs.length})
-                </h3>
-                {invoice.reminder_logs.length === 0 ? (
-                  <p className="text-xs text-slate-500">No automated reminders logged yet.</p>
-                ) : (
-                  <ul className="space-y-2">
-                    {invoice.reminder_logs.map((log, idx) => (
-                      <li
-                        key={`${log.sent_at}-${idx}`}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs"
-                      >
-                        <div>
-                          <span className="font-mono font-semibold text-indigo-300">
-                            {log.stage}
-                          </span>
-                          <span className="mx-2 text-slate-600">•</span>
-                          <span className="text-slate-300">{log.recipient}</span>
-                          {log.note ? (
-                            <p className="text-[11px] text-slate-400">{log.note}</p>
-                          ) : null}
-                        </div>
-                        <span className="font-mono text-[11px] text-slate-500">
-                          {new Date(log.sent_at).toLocaleString('en-IN')}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100">
+                  {isUploadingDoc ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                  )}
+                  <span>Attach Document</span>
+                  <input type="file" onChange={handleUploadDocument} className="sr-only" />
+                </label>
               </div>
             </div>
+
+            {docStatus && (
+              <p className="text-xs font-medium text-emerald-700">{docStatus}</p>
+            )}
+
+            {invoice.documents.length > 0 ? (
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {invoice.documents.map((doc, idx) => (
+                  <li
+                    key={`${doc.name}-${idx}`}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 truncate">
+                        <FileText className="h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
+                        <span className="truncate font-medium text-slate-900">{doc.name}</span>
+                      </div>
+                      <span className="ml-6 block text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                        {doc.type.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                      >
+                        Open
+                      </a>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${doc.name}`}
+                        onClick={() => void handleDeleteDocument(idx)}
+                        className="rounded p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-500">
+                No POs or receipts attached yet.
+              </p>
+            )}
+
+            {invoice.delivery_handshake ? (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    SHA-256 Delivery Handshake Verified
+                  </span>
+                  <span className="font-mono text-[11px] text-emerald-800">
+                    {invoice.delivery_handshake.verified_email}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={invoice.delivery_handshake.photo_url}
+                    alt="Verified delivery photo"
+                    className="h-28 w-full rounded-lg border border-slate-200 bg-white object-cover"
+                  />
+                  <div className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-2.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={invoice.delivery_handshake.signature_data_url}
+                      alt="Buyer signature"
+                      className="h-16 w-full object-contain"
+                    />
+                    <span className="font-mono text-[10px] text-slate-500">
+                      GPS: {invoice.delivery_handshake.gps_coords ?? 'Not captured'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-[11px] text-slate-800">
+                  <Fingerprint className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <span className="break-all">{invoice.delivery_handshake.sha256_hash}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+                <span>Delivery Handshake not yet signed by buyer. Share the QR Smart Link on the right.</span>
+                <Link href={`/i/${invoice.public_token}`} className="font-semibold underline">
+                  Open Buyer Handshake →
+                </Link>
+              </div>
+            )}
           </section>
         </div>
 
-        {/* Right Column: Smart Invoice QR Code */}
-        <aside className="space-y-6">
+        {/* Right 4 Columns: Machined QR Passport Card */}
+        <aside className="space-y-6 lg:col-span-4">
           <div className="bezel-outer">
-            <div className="bezel-inner flex flex-col items-center p-5 text-center">
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+            <div className="bezel-inner flex flex-col items-center p-6 text-center">
+              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Smart Invoice QR Link
               </span>
 
-              <div className="mt-4 rounded-2xl bg-white p-4 shadow-lg">
-                <QRCodeSVG value={smartLink} size={180} level="M" />
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <QRCodeSVG value={smartLink} size={176} level="M" />
               </div>
 
-              <p className="mt-3 break-all font-mono text-[11px] text-slate-400">
+              <p className="mt-3 w-full break-all rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-600">
                 {smartLink}
               </p>
 
@@ -748,16 +744,16 @@ export function InvoiceDetailClient({
                 <button
                   type="button"
                   onClick={() => void handleCopyLink()}
-                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700 cursor-pointer"
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50 cursor-pointer"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                      <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                       <span>Copied Smart Link!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                      <Copy className="h-4 w-4 text-slate-500" aria-hidden="true" />
                       <span>Copy Smart Link</span>
                     </>
                   )}
@@ -765,7 +761,7 @@ export function InvoiceDetailClient({
 
                 <Link
                   href={`/i/${invoice.public_token}`}
-                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                  className="btn-tactile inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
                 >
                   <span>Open Buyer Portal</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
